@@ -1,0 +1,14 @@
+# Keep LF endings for everything that has to run on Linux (WSL / lab VDI).
+# Without this, Windows checkouts write CRLF and shell scripts fail with
+# "bad interpreter: /bin/bash^M" on the VDI.
+*.sh    text eol=lf
+*.py    text eol=lf
+*.xml   text eol=lf
+*.cfg   text eol=lf
+*.yaml  text eol=lf
+*.rviz  text eol=lf
+*.md    text eol=lf
+*.txt   text eol=lf
+
+*.ipynb text eol=lf
+*.pdf   binary

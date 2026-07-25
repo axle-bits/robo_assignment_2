@@ -1,0 +1,21 @@
+# Python dependencies for AIML ZG528 Assignment 2 (AMPORA).
+#
+# Two separate groups, deliberately kept apart:
+#
+#   1. Notebook (Part B, runs on Colab or any local Python 3.8+)
+#   2. ROS2 package tests (ros2_ws/src/ampora_planner)
+#
+# The ROS2 nodes themselves need only numpy on top of a standard ros-base
+# install. scipy, matplotlib and networkx are NOT required to run the nodes,
+# which keeps the lab VDI install as small as possible.
+#
+#   pip install -r requirements.txt
+
+# --- Notebook ---
+numpy>=1.24
+scipy>=1.10
+matplotlib>=3.7
+networkx>=3.0
+
+# --- Tests (ampora_core is pure Python and testable without ROS) ---
+pytest>=7.0

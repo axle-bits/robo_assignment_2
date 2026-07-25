@@ -1,0 +1,244 @@
+[INFO] [launch]: All log files can be found below /home/adithya/.ros/log/2026-07-25-04-41-53-371880-GentleSky-472
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [static_transform_publisher-1]: process started with pid [476]
+[INFO] [scanner_publisher-2]: process started with pid [477]
+[INFO] [markov_localizer-3]: process started with pid [478]
+[INFO] [grid_mapper-4]: process started with pid [479]
+[INFO] [dstar_planner-5]: process started with pid [480]
+[INFO] [vuln_event_publisher-6]: process started with pid [481]
+[static_transform_publisher-1] [INFO] [1784954513.755060858] [ampora_static_tf]: Spinning until stopped - publishing transform
+[static_transform_publisher-1] translation: ('0.000000', '0.000000', '0.000000')
+[static_transform_publisher-1] rotation: ('0.000000', '0.000000', '0.000000', '1.000000')
+[static_transform_publisher-1] from 'map' to 'ampora_base'
+[vuln_event_publisher-6] [INFO] [1784954514.344607550] [vuln_event_publisher]: vuln_event_publisher up: toggling Scan -> Train every 5.0s
+[scanner_publisher-2] [INFO] [1784954514.420649673] [scanner_publisher]: scanner_publisher up: period=0.6s seed=0 total_ticks=unlimited
+[dstar_planner-5] [INFO] [1784954514.420865438] [dstar_planner]: dstar_planner up: 8 nodes, goal=Monitor
+[grid_mapper-4] [INFO] [1784954514.421608171] [grid_mapper]: grid_mapper up: 7x5 log-odds risk grid
+[dstar_planner-5] [INFO] [1784954514.453142810] [dstar_planner]: [startup] path=Commit -> Build -> Scan -> Train -> Validate -> Deploy -> Monitor cost=24.0 touched 8/8 vertices
+[markov_localizer-3] [INFO] [1784954514.776461103] [markov_localizer]: markov_localizer up: 7x5 belief grid, uniform prior
+[markov_localizer-3] [INFO] [1784954514.960454830] [markov_localizer]: estimate=(Commit, Good)  confidence=0.068
+[grid_mapper-4] [INFO] [1784954514.960760920] [grid_mapper]: mapped (Commit, Good)  z=0.274  P(hotspot)=0.141
+[scanner_publisher-2] [INFO] [1784954514.961625715] [scanner_publisher]: tick   1  true=(Commit, Good)  posture=7.50  scan z=0.274
+[scanner_publisher-2] [INFO] [1784954515.558284814] [scanner_publisher]: tick   2  true=(Build, Moderate)  posture=5.77  scan z=0.533
+[grid_mapper-4] [INFO] [1784954515.558357721] [grid_mapper]: mapped (Monitor, Moderate)  z=0.533  P(hotspot)=0.566
+[markov_localizer-3] [INFO] [1784954515.558455330] [markov_localizer]: estimate=(Monitor, Moderate)  confidence=0.122  error=7 cells  mean=7.00
+[dstar_planner-5] [INFO] [1784954515.559619917] [dstar_planner]: [risk_map_update] path=Commit -> Build -> Scan -> Train -> Validate -> Deploy -> Monitor cost=24.54 touched 7/8 vertices
+[dstar_planner-5] [INFO] [1784954516.121348777] [dstar_planner]: [risk_map_update] path=Commit -> Build -> Scan -> Train -> Validate -> Deploy -> Monitor cost=23.7 touched 7/8 vertices
+[markov_localizer-3] [INFO] [1784954516.121702399] [markov_localizer]: estimate=(Monitor, Moderate)  confidence=0.230  error=5 cells  mean=6.00
+[grid_mapper-4] [INFO] [1784954516.121756224] [grid_mapper]: mapped (Monitor, Moderate)  z=0.448  P(hotspot)=0.464
+[scanner_publisher-2] [INFO] [1784954516.122701874] [scanner_publisher]: tick   3  true=(Scan, Moderate)  posture=5.30  scan z=0.448
+[scanner_publisher-2] [INFO] [1784954516.723062095] [scanner_publisher]: tick   4  true=(Train, Moderate)  posture=5.13  scan z=0.541
+[grid_mapper-4] [INFO] [1784954516.723073363] [grid_mapper]: mapped (Monitor, Poor)  z=0.541  P(hotspot)=0.581
+[markov_localizer-3] [INFO] [1784954516.724681126] [markov_localizer]: estimate=(Monitor, Poor)  confidence=0.202  error=5 cells  mean=5.67
+[scanner_publisher-2] [INFO] [1784954517.314825730] [scanner_publisher]: tick   5  true=(Train, Moderate)  posture=5.15  scan z=0.244
+[grid_mapper-4] [INFO] [1784954517.314877514] [grid_mapper]: mapped (Monitor, Moderate)  z=0.244  P(hotspot)=0.100
+[markov_localizer-3] [INFO] [1784954517.315161095] [markov_localizer]: estimate=(Monitor, Moderate)  confidence=0.195  error=3 cells  mean=5.00
+[dstar_planner-5] [INFO] [1784954517.315968934] [dstar_planner]: [risk_map_update] path=Commit -> Build -> Scan -> Train -> Validate -> Deploy -> Monitor cost=20.52 touched 7/8 vertices
+[scanner_publisher-2] [INFO] [1784954517.915537893] [scanner_publisher]: tick   6  true=(Validate, Moderate)  posture=4.72  scan z=0.551
+[markov_localizer-3] [INFO] [1784954517.915633146] [markov_localizer]: estimate=(Monitor, Poor)  confidence=0.279  error=4 cells  mean=4.80
+[grid_mapper-4] [INFO] [1784954517.916856797] [grid_mapper]: mapped (Monitor, Poor)  z=0.551  P(hotspot)=0.677
+[grid_mapper-4] [INFO] [1784954518.513610275] [grid_mapper]: mapped (Monitor, Poor)  z=0.682  P(hotspot)=0.900
+[scanner_publisher-2] [INFO] [1784954518.513709513] [scanner_publisher]: tick   7  true=(Deploy, Moderate)  posture=5.60  scan z=0.682
+[markov_localizer-3] [INFO] [1784954518.514909023] [markov_localizer]: estimate=(Monitor, Poor)  confidence=0.416  error=3 cells  mean=4.50
+[scanner_publisher-2] [INFO] [1784954519.113998136] [scanner_publisher]: tick   8  true=(Monitor, Moderate)  posture=4.24  scan z=0.523
+[markov_localizer-3] [INFO] [1784954519.114015821] [markov_localizer]: estimate=(Monitor, Poor)  confidence=0.374  error=2 cells  mean=4.14
+[grid_mapper-4] [INFO] [1784954519.114602034] [grid_mapper]: mapped (Monitor, Poor)  z=0.523  P(hotspot)=0.915
+[vuln_event_publisher-6] [WARN] [1784954519.288524265] [vuln_event_publisher]: CVE-2026-1337 detected on Scan -> Train, cost raised to 9.0
+[dstar_planner-5] [WARN] [1784954519.316728203] [dstar_planner]: CVE-2026-1337 raises Scan -> Train to 9.0
+[dstar_planner-5] [INFO] [1784954519.335324395] [dstar_planner]: [vuln_event] path=Commit -> Build -> Scan -> Remediate -> Train -> Validate -> Deploy -> Monitor cost=22.52 touched 3/8 vertices
+[scanner_publisher-2] [INFO] [1784954519.732678210] [scanner_publisher]: tick   9  true=(Monitor, Moderate)  posture=4.04  scan z=0.370
+[grid_mapper-4] [INFO] [1784954519.732784032] [grid_mapper]: mapped (Monitor, Moderate)  z=0.370  P(hotspot)=0.038
+[dstar_planner-5] [INFO] [1784954519.732871838] [dstar_planner]: [risk_map_update] path=Commit -> Build -> Scan -> Remediate -> Train -> Validate -> Deploy -> Monitor cost=21.68 touched 7/8 vertices
+[markov_localizer-3] [INFO] [1784954519.734746539] [markov_localizer]: estimate=(Monitor, Moderate)  confidence=0.445  error=0 cells  mean=3.62
+[markov_localizer-3] [INFO] [1784954520.314192417] [markov_localizer]: estimate=(Monitor, Poor)  confidence=0.346  error=1 cells  mean=3.33
+[scanner_publisher-2] [INFO] [1784954520.314211911] [scanner_publisher]: tick  10  true=(Monitor, Poor)  posture=3.11  scan z=0.549
+[grid_mapper-4] [INFO] [1784954520.315321410] [grid_mapper]: mapped (Monitor, Poor)  z=0.549  P(hotspot)=0.941
+[markov_localizer-3] [INFO] [1784954520.912211494] [markov_localizer]: estimate=(Monitor, Poor)  confidence=0.487  error=0 cells  mean=3.00
+[scanner_publisher-2] [INFO] [1784954520.912224127] [scanner_publisher]: tick  11  true=(Monitor, Poor)  posture=2.54  scan z=0.678
+[grid_mapper-4] [INFO] [1784954520.913326944] [grid_mapper]: mapped (Monitor, Poor)  z=0.678  P(hotspot)=0.985
+[scanner_publisher-2] [INFO] [1784954521.516451171] [scanner_publisher]: tick  12  true=(Monitor, Poor)  posture=2.38  scan z=0.510
+[markov_localizer-3] [INFO] [1784954521.516488390] [markov_localizer]: estimate=(Monitor, Poor)  confidence=0.394  error=0 cells  mean=2.73
+[grid_mapper-4] [INFO] [1784954521.517036048] [grid_mapper]: mapped (Monitor, Poor)  z=0.510  P(hotspot)=0.986
+[scanner_publisher-2] [INFO] [1784954522.117541604] [scanner_publisher]: tick  13  true=(Monitor, Poor)  posture=2.30  scan z=1.000
+[markov_localizer-3] [INFO] [1784954522.117568403] [markov_localizer]: estimate=(Monitor, Critical)  confidence=0.340  error=1 cells  mean=2.58
+[grid_mapper-4] [INFO] [1784954522.118038384] [grid_mapper]: mapped (Monitor, Critical)  z=1.000  P(hotspot)=0.982
+[grid_mapper-4] [INFO] [1784954522.717821865] [grid_mapper]: mapped (Monitor, Poor)  z=0.597  P(hotspot)=0.994
+[scanner_publisher-2] [INFO] [1784954522.717836811] [scanner_publisher]: tick  14  true=(Monitor, Poor)  posture=2.64  scan z=0.597
+[markov_localizer-3] [INFO] [1784954522.719083367] [markov_localizer]: estimate=(Monitor, Poor)  confidence=0.462  error=0 cells  mean=2.38
+[grid_mapper-4] [INFO] [1784954523.317696079] [grid_mapper]: mapped (Monitor, Poor)  z=0.565  P(hotspot)=0.996
+[markov_localizer-3] [INFO] [1784954523.317739506] [markov_localizer]: estimate=(Monitor, Poor)  confidence=0.475  error=0 cells  mean=2.21
+[scanner_publisher-2] [INFO] [1784954523.318352700] [scanner_publisher]: tick  15  true=(Monitor, Poor)  posture=2.45  scan z=0.565
+[markov_localizer-3] [INFO] [1784954523.922480049] [markov_localizer]: estimate=(Monitor, Critical)  confidence=0.451  error=1 cells  mean=2.13
+[scanner_publisher-2] [INFO] [1784954523.922506597] [scanner_publisher]: tick  16  true=(Monitor, Critical)  posture=2.00  scan z=0.837
+[grid_mapper-4] [INFO] [1784954523.924240413] [grid_mapper]: mapped (Monitor, Critical)  z=0.837  P(hotspot)=0.999
+[vuln_event_publisher-6] [INFO] [1784954524.291902375] [vuln_event_publisher]: patch verified on Scan -> Train, cost override cleared
+[dstar_planner-5] [INFO] [1784954524.311372650] [dstar_planner]: cleared override on Scan -> Train
+[dstar_planner-5] [INFO] [1784954524.330159545] [dstar_planner]: [vuln_event] path=Commit -> Build -> Scan -> Train -> Validate -> Deploy -> Monitor cost=19.68 touched 3/8 vertices
+[grid_mapper-4] [INFO] [1784954524.532479910] [grid_mapper]: mapped (Monitor, Critical)  z=0.829  P(hotspot)=1.000
+[scanner_publisher-2] [INFO] [1784954524.532559725] [scanner_publisher]: tick  17  true=(Deploy, Critical)  posture=0.98  scan z=0.829
+[markov_localizer-3] [INFO] [1784954524.533590441] [markov_localizer]: estimate=(Monitor, Critical)  confidence=0.528  error=0 cells  mean=2.00
+[markov_localizer-3] [INFO] [1784954525.119212519] [markov_localizer]: estimate=(Monitor, Critical)  confidence=0.541  error=1 cells  mean=1.94
+[grid_mapper-4] [INFO] [1784954525.119388049] [grid_mapper]: mapped (Monitor, Critical)  z=0.888  P(hotspot)=1.000
+[scanner_publisher-2] [INFO] [1784954525.120231815] [scanner_publisher]: tick  18  true=(Monitor, Critical)  posture=0.64  scan z=0.888
+[grid_mapper-4] [INFO] [1784954525.714394343] [grid_mapper]: mapped (Monitor, Critical)  z=0.733  P(hotspot)=1.000
+[markov_localizer-3] [INFO] [1784954525.714412494] [markov_localizer]: estimate=(Monitor, Critical)  confidence=0.413  error=0 cells  mean=1.83
+[scanner_publisher-2] [INFO] [1784954525.715818770] [scanner_publisher]: tick  19  true=(Monitor, Critical)  posture=0.86  scan z=0.733
+[scanner_publisher-2] [INFO] [1784954526.311136738] [scanner_publisher]: tick  20  true=(Monitor, Critical)  posture=1.52  scan z=0.696
+[grid_mapper-4] [INFO] [1784954526.311397869] [grid_mapper]: mapped (Monitor, Poor)  z=0.696  P(hotspot)=0.999
+[markov_localizer-3] [INFO] [1784954526.312534030] [markov_localizer]: estimate=(Monitor, Poor)  confidence=0.279  error=1 cells  mean=1.79
+[grid_mapper-4] [INFO] [1784954526.913007659] [grid_mapper]: mapped (Monitor, Poor)  z=0.691  P(hotspot)=1.000
+[scanner_publisher-2] [INFO] [1784954526.913048806] [scanner_publisher]: tick  21  true=(Monitor, Poor)  posture=2.04  scan z=0.691
+[markov_localizer-3] [INFO] [1784954526.914087852] [markov_localizer]: estimate=(Monitor, Poor)  confidence=0.350  error=1 cells  mean=1.75
+[scanner_publisher-2] [INFO] [1784954527.514815530] [scanner_publisher]: tick  22  true=(Monitor, Poor)  posture=3.18  scan z=0.575
+[grid_mapper-4] [INFO] [1784954527.515022728] [grid_mapper]: mapped (Monitor, Poor)  z=0.575  P(hotspot)=1.000
+[markov_localizer-3] [INFO] [1784954527.516257099] [markov_localizer]: estimate=(Monitor, Poor)  confidence=0.460  error=0 cells  mean=1.67
+[scanner_publisher-2] [INFO] [1784954528.125719313] [scanner_publisher]: tick  23  true=(Monitor, Moderate)  posture=4.27  scan z=0.174
+[grid_mapper-4] [INFO] [1784954528.125731488] [grid_mapper]: mapped (Monitor, Good)  z=0.174  P(hotspot)=0.069
+[markov_localizer-3] [INFO] [1784954528.127135585] [markov_localizer]: estimate=(Monitor, Good)  confidence=0.242  error=2 cells  mean=1.68
+[scanner_publisher-2] [INFO] [1784954528.719920516] [scanner_publisher]: tick  24  true=(Monitor, Moderate)  posture=5.22  scan z=0.376
+[grid_mapper-4] [INFO] [1784954528.719934108] [grid_mapper]: mapped (Monitor, Moderate)  z=0.376  P(hotspot)=0.014
+[dstar_planner-5] [INFO] [1784954528.720192139] [dstar_planner]: [risk_map_update] path=Commit -> Build -> Scan -> Train -> Validate -> Deploy -> Monitor cost=19.2 touched 7/8 vertices
+[markov_localizer-3] [INFO] [1784954528.721033714] [markov_localizer]: estimate=(Monitor, Moderate)  confidence=0.499  error=0 cells  mean=1.61
+[vuln_event_publisher-6] [WARN] [1784954529.295341734] [vuln_event_publisher]: CVE-2026-1337 detected on Scan -> Train, cost raised to 9.0
+[dstar_planner-5] [WARN] [1784954529.313109121] [dstar_planner]: CVE-2026-1337 raises Scan -> Train to 9.0
+[markov_localizer-3] [INFO] [1784954529.323443734] [markov_localizer]: estimate=(Monitor, Good)  confidence=0.301  error=1 cells  mean=1.58
+[grid_mapper-4] [INFO] [1784954529.323578561] [grid_mapper]: mapped (Monitor, Good)  z=0.072  P(hotspot)=0.002
+[scanner_publisher-2] [INFO] [1784954529.323578560] [scanner_publisher]: tick  25  true=(Monitor, Good)  posture=6.57  scan z=0.072
+[dstar_planner-5] [INFO] [1784954529.324101628] [dstar_planner]: [vuln_event] path=Commit -> Build -> Scan -> Remediate -> Train -> Validate -> Deploy -> Monitor cost=21.2 touched 3/8 vertices
+[markov_localizer-3] [INFO] [1784954529.913240815] [markov_localizer]: estimate=(Monitor, Excellent)  confidence=0.477  error=1 cells  mean=1.56
+[grid_mapper-4] [INFO] [1784954529.913292406] [grid_mapper]: mapped (Monitor, Excellent)  z=0.110  P(hotspot)=0.042
+[scanner_publisher-2] [INFO] [1784954529.914276853] [scanner_publisher]: tick  26  true=(Monitor, Excellent)  posture=8.27  scan z=0.110
+[markov_localizer-3] [INFO] [1784954530.520227713] [markov_localizer]: estimate=(Monitor, Good)  confidence=0.584  error=1 cells  mean=1.54
+[scanner_publisher-2] [INFO] [1784954530.520262734] [scanner_publisher]: tick  27  true=(Monitor, Excellent)  posture=9.42  scan z=0.236
+[grid_mapper-4] [INFO] [1784954530.521564272] [grid_mapper]: mapped (Monitor, Good)  z=0.236  P(hotspot)=0.000
+[grid_mapper-4] [INFO] [1784954531.123510694] [grid_mapper]: mapped (Monitor, Moderate)  z=0.368  P(hotspot)=0.005
+[scanner_publisher-2] [INFO] [1784954531.123501438] [scanner_publisher]: tick  28  true=(Monitor, Excellent)  posture=10.00  scan z=0.368
+[markov_localizer-3] [INFO] [1784954531.123501470] [markov_localizer]: estimate=(Monitor, Moderate)  confidence=0.590  error=2 cells  mean=1.56
+[dstar_planner-5] [INFO] [1784954531.124919391] [dstar_planner]: [risk_map_update] path=Commit -> Build -> Scan -> Remediate -> Train -> Validate -> Deploy -> Monitor cost=20.9 touched 6/8 vertices
+[scanner_publisher-2] [INFO] [1784954531.720448699] [scanner_publisher]: tick  29  true=(Monitor, Excellent)  posture=10.00  scan z=0.050
+[markov_localizer-3] [INFO] [1784954531.720608708] [markov_localizer]: estimate=(Monitor, Excellent)  confidence=0.387  error=0 cells  mean=1.50
+[grid_mapper-4] [INFO] [1784954531.721578900] [grid_mapper]: mapped (Monitor, Excellent)  z=0.050  P(hotspot)=0.001
+[grid_mapper-4] [INFO] [1784954532.341000946] [grid_mapper]: mapped (Monitor, Excellent)  z=0.086  P(hotspot)=0.000
+[scanner_publisher-2] [INFO] [1784954532.341194580] [scanner_publisher]: tick  30  true=(Monitor, Excellent)  posture=9.51  scan z=0.086
+[markov_localizer-3] [INFO] [1784954532.342115802] [markov_localizer]: estimate=(Monitor, Excellent)  confidence=0.593  error=0 cells  mean=1.45
+[scanner_publisher-2] [INFO] [1784954532.928758409] [scanner_publisher]: tick  31  true=(Monitor, Excellent)  posture=8.53  scan z=0.194
+[grid_mapper-4] [INFO] [1784954532.928794873] [grid_mapper]: mapped (Monitor, Good)  z=0.194  P(hotspot)=0.000
+[markov_localizer-3] [INFO] [1784954532.929960845] [markov_localizer]: estimate=(Monitor, Good)  confidence=0.538  error=1 cells  mean=1.43
+[scanner_publisher-2] [INFO] [1784954533.519278772] [scanner_publisher]: tick  32  true=(Monitor, Excellent)  posture=9.73  scan z=0.050
+[markov_localizer-3] [INFO] [1784954533.519441142] [markov_localizer]: estimate=(Monitor, Excellent)  confidence=0.631  error=0 cells  mean=1.39
+[grid_mapper-4] [INFO] [1784954533.520494519] [grid_mapper]: mapped (Monitor, Excellent)  z=0.050  P(hotspot)=0.000
+[scanner_publisher-2] [INFO] [1784954534.126132206] [scanner_publisher]: tick  33  true=(Monitor, Excellent)  posture=9.97  scan z=0.000
+[grid_mapper-4] [INFO] [1784954534.126177988] [grid_mapper]: mapped (Monitor, Excellent)  z=0.000  P(hotspot)=0.000
+[markov_localizer-3] [INFO] [1784954534.127565553] [markov_localizer]: estimate=(Monitor, Excellent)  confidence=0.814  error=0 cells  mean=1.34
+[vuln_event_publisher-6] [INFO] [1784954534.312699200] [vuln_event_publisher]: patch verified on Scan -> Train, cost override cleared
+[dstar_planner-5] [INFO] [1784954534.345555273] [dstar_planner]: cleared override on Scan -> Train
+[dstar_planner-5] [INFO] [1784954534.379960750] [dstar_planner]: [vuln_event] path=Commit -> Build -> Scan -> Train -> Validate -> Deploy -> Monitor cost=18.9 touched 3/8 vertices
+[markov_localizer-3] [INFO] [1784954534.723782396] [markov_localizer]: estimate=(Monitor, Excellent)  confidence=0.729  error=0 cells  mean=1.30
+[grid_mapper-4] [INFO] [1784954534.723954406] [grid_mapper]: mapped (Monitor, Excellent)  z=0.091  P(hotspot)=0.000
+[scanner_publisher-2] [INFO] [1784954534.725036144] [scanner_publisher]: tick  34  true=(Monitor, Excellent)  posture=9.78  scan z=0.091
+[scanner_publisher-2] [INFO] [1784954535.320199933] [scanner_publisher]: tick  35  true=(Monitor, Excellent)  posture=8.82  scan z=0.121
+[grid_mapper-4] [INFO] [1784954535.320325596] [grid_mapper]: mapped (Monitor, Excellent)  z=0.121  P(hotspot)=0.000
+[markov_localizer-3] [INFO] [1784954535.321676786] [markov_localizer]: estimate=(Monitor, Excellent)  confidence=0.632  error=0 cells  mean=1.26
+[markov_localizer-3] [INFO] [1784954535.918983093] [markov_localizer]: estimate=(Monitor, Excellent)  confidence=0.622  error=0 cells  mean=1.23
+[grid_mapper-4] [INFO] [1784954535.919000209] [grid_mapper]: mapped (Monitor, Excellent)  z=0.111  P(hotspot)=0.000
+[scanner_publisher-2] [INFO] [1784954535.919981234] [scanner_publisher]: tick  36  true=(Monitor, Excellent)  posture=9.79  scan z=0.111
+[markov_localizer-3] [INFO] [1784954536.560101435] [markov_localizer]: estimate=(Monitor, Excellent)  confidence=0.813  error=0 cells  mean=1.19
+[scanner_publisher-2] [INFO] [1784954536.560361844] [scanner_publisher]: tick  37  true=(Monitor, Excellent)  posture=9.30  scan z=0.000
+[grid_mapper-4] [INFO] [1784954536.561422775] [grid_mapper]: mapped (Monitor, Excellent)  z=0.000  P(hotspot)=0.000
+[scanner_publisher-2] [INFO] [1784954537.135061419] [scanner_publisher]: tick  38  true=(Monitor, Good)  posture=7.94  scan z=0.137
+[markov_localizer-3] [INFO] [1784954537.135073640] [markov_localizer]: estimate=(Monitor, Excellent)  confidence=0.622  error=0 cells  mean=1.16
+[grid_mapper-4] [INFO] [1784954537.136017978] [grid_mapper]: mapped (Monitor, Excellent)  z=0.137  P(hotspot)=0.000
+[grid_mapper-4] [INFO] [1784954537.722244413] [grid_mapper]: mapped (Monitor, Good)  z=0.220  P(hotspot)=0.000
+[markov_localizer-3] [INFO] [1784954537.722267086] [markov_localizer]: estimate=(Monitor, Good)  confidence=0.574  error=0 cells  mean=1.13
+[scanner_publisher-2] [INFO] [1784954537.723335203] [scanner_publisher]: tick  39  true=(Monitor, Good)  posture=7.20  scan z=0.220
+[scanner_publisher-2] [INFO] [1784954538.362981369] [scanner_publisher]: tick  40  true=(Monitor, Good)  posture=7.72  scan z=0.990
+[markov_localizer-3] [INFO] [1784954538.362991686] [markov_localizer]: estimate=(Monitor, Good)  confidence=0.294  error=0 cells  mean=1.10
+[grid_mapper-4] [INFO] [1784954538.364213919] [grid_mapper]: mapped (Monitor, Good)  z=0.990  P(hotspot)=0.000
+[grid_mapper-4] [INFO] [1784954538.917231210] [grid_mapper]: mapped (Monitor, Excellent)  z=0.087  P(hotspot)=0.000
+[scanner_publisher-2] [INFO] [1784954538.917253026] [scanner_publisher]: tick  41  true=(Monitor, Good)  posture=7.15  scan z=0.087
+[markov_localizer-3] [INFO] [1784954538.918155175] [markov_localizer]: estimate=(Monitor, Excellent)  confidence=0.514  error=1 cells  mean=1.10
+[vuln_event_publisher-6] [WARN] [1784954539.312906774] [vuln_event_publisher]: CVE-2026-1337 detected on Scan -> Train, cost raised to 9.0
+[dstar_planner-5] [WARN] [1784954539.341876678] [dstar_planner]: CVE-2026-1337 raises Scan -> Train to 9.0
+[dstar_planner-5] [INFO] [1784954539.374235916] [dstar_planner]: [vuln_event] path=Commit -> Build -> Scan -> Remediate -> Train -> Validate -> Deploy -> Monitor cost=20.9 touched 3/8 vertices
+[scanner_publisher-2] [INFO] [1784954539.561964845] [scanner_publisher]: tick  42  true=(Monitor, Moderate)  posture=5.10  scan z=0.442
+[grid_mapper-4] [INFO] [1784954539.562312661] [grid_mapper]: mapped (Monitor, Moderate)  z=0.442  P(hotspot)=0.003
+[markov_localizer-3] [INFO] [1784954539.562409591] [markov_localizer]: estimate=(Monitor, Moderate)  confidence=0.640  error=1 cells  mean=1.10
+[dstar_planner-5] [INFO] [1784954539.563341496] [dstar_planner]: [risk_map_update] path=Commit -> Build -> Scan -> Remediate -> Train -> Validate -> Deploy -> Monitor cost=20.72 touched 7/8 vertices
+[scanner_publisher-2] [INFO] [1784954540.159961970] [scanner_publisher]: tick  43  true=(Monitor, Poor)  posture=3.93  scan z=0.051
+[markov_localizer-3] [INFO] [1784954540.159979434] [markov_localizer]: estimate=(Monitor, Excellent)  confidence=0.385  error=2 cells  mean=1.12
+[grid_mapper-4] [INFO] [1784954540.161372649] [grid_mapper]: mapped (Monitor, Excellent)  z=0.051  P(hotspot)=0.000
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [vuln_event_publisher-6]: sending signal 'SIGINT' to process[vuln_event_publisher-6]
+[INFO] [dstar_planner-5]: sending signal 'SIGINT' to process[dstar_planner-5]
+[INFO] [grid_mapper-4]: sending signal 'SIGINT' to process[grid_mapper-4]
+[INFO] [markov_localizer-3]: sending signal 'SIGINT' to process[markov_localizer-3]
+[INFO] [scanner_publisher-2]: sending signal 'SIGINT' to process[scanner_publisher-2]
+[INFO] [static_transform_publisher-1]: sending signal 'SIGINT' to process[static_transform_publisher-1]
+[static_transform_publisher-1] [INFO] [1784954540.283644173] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[dstar_planner-5] Traceback (most recent call last):
+[dstar_planner-5]   File "/mnt/c/Users/adith/OneDrive/Desktop/MTech/AI_for_robotics/assignment_2/robotics-assignment-2/ros2_ws/install/ampora_planner/lib/ampora_planner/dstar_planner", line 33, in <module>
+[ERROR] [static_transform_publisher-1]: process has died [pid 476, exit code -2, cmd '/opt/ros/jazzy/lib/tf2_ros/static_transform_publisher --x 0 --y 0 --z 0 --yaw 0 --pitch 0 --roll 0 --frame-id map --child-frame-id ampora_base --ros-args -r __node:=ampora_static_tf'].
+[vuln_event_publisher-6] Traceback (most recent call last):
+[vuln_event_publisher-6]   File "/mnt/c/Users/adith/OneDrive/Desktop/MTech/AI_for_robotics/assignment_2/robotics-assignment-2/ros2_ws/install/ampora_planner/lib/ampora_planner/vuln_event_publisher", line 33, in <module>
+[grid_mapper-4] Traceback (most recent call last):
+[grid_mapper-4]   File "/mnt/c/Users/adith/OneDrive/Desktop/MTech/AI_for_robotics/assignment_2/robotics-assignment-2/ros2_ws/install/ampora_planner/lib/ampora_planner/grid_mapper", line 33, in <module>
+[markov_localizer-3] Traceback (most recent call last):
+[markov_localizer-3]   File "/mnt/c/Users/adith/OneDrive/Desktop/MTech/AI_for_robotics/assignment_2/robotics-assignment-2/ros2_ws/install/ampora_planner/lib/ampora_planner/markov_localizer", line 33, in <module>
+[scanner_publisher-2] Traceback (most recent call last):
+[scanner_publisher-2]   File "/mnt/c/Users/adith/OneDrive/Desktop/MTech/AI_for_robotics/assignment_2/robotics-assignment-2/ros2_ws/install/ampora_planner/lib/ampora_planner/scanner_publisher", line 33, in <module>
+[markov_localizer-3]     sys.exit(load_entry_point('ampora-planner==1.0.0', 'console_scripts', 'markov_localizer')())
+[markov_localizer-3]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[markov_localizer-3]   File "/mnt/c/Users/adith/OneDrive/Desktop/MTech/AI_for_robotics/assignment_2/robotics-assignment-2/ros2_ws/install/ampora_planner/lib/python3.12/site-packages/ampora_planner/nodes/markov_localizer.py", line 87, in main
+[vuln_event_publisher-6]     sys.exit(load_entry_point('ampora-planner==1.0.0', 'console_scripts', 'vuln_event_publisher')())
+[vuln_event_publisher-6]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[vuln_event_publisher-6]   File "/mnt/c/Users/adith/OneDrive/Desktop/MTech/AI_for_robotics/assignment_2/robotics-assignment-2/ros2_ws/install/ampora_planner/lib/python3.12/site-packages/ampora_planner/nodes/vuln_event_publisher.py", line 80, in main
+[dstar_planner-5]     sys.exit(load_entry_point('ampora-planner==1.0.0', 'console_scripts', 'dstar_planner')())
+[dstar_planner-5]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[dstar_planner-5]   File "/mnt/c/Users/adith/OneDrive/Desktop/MTech/AI_for_robotics/assignment_2/robotics-assignment-2/ros2_ws/install/ampora_planner/lib/python3.12/site-packages/ampora_planner/nodes/dstar_planner.py", line 199, in main
+[grid_mapper-4]     sys.exit(load_entry_point('ampora-planner==1.0.0', 'console_scripts', 'grid_mapper')())
+[grid_mapper-4]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[grid_mapper-4]   File "/mnt/c/Users/adith/OneDrive/Desktop/MTech/AI_for_robotics/assignment_2/robotics-assignment-2/ros2_ws/install/ampora_planner/lib/python3.12/site-packages/ampora_planner/nodes/grid_mapper.py", line 109, in main
+[scanner_publisher-2]     sys.exit(load_entry_point('ampora-planner==1.0.0', 'console_scripts', 'scanner_publisher')())
+[scanner_publisher-2]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[scanner_publisher-2]   File "/mnt/c/Users/adith/OneDrive/Desktop/MTech/AI_for_robotics/assignment_2/robotics-assignment-2/ros2_ws/install/ampora_planner/lib/python3.12/site-packages/ampora_planner/nodes/scanner_publisher.py", line 82, in main
+[grid_mapper-4]     node.destroy_node()
+[grid_mapper-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 1962, in destroy_node
+[grid_mapper-4]     self.destroy_service(self._services[0])
+[grid_mapper-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 1886, in destroy_service
+[grid_mapper-4]     service.destroy()
+[grid_mapper-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/service.py", line 123, in destroy
+[grid_mapper-4]     self.__service.destroy_when_not_in_use()
+[grid_mapper-4] KeyboardInterrupt
+[dstar_planner-5]     node.destroy_node()
+[dstar_planner-5]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 1962, in destroy_node
+[dstar_planner-5]     self.destroy_service(self._services[0])
+[dstar_planner-5]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 1886, in destroy_service
+[dstar_planner-5]     service.destroy()
+[dstar_planner-5]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/service.py", line 123, in destroy
+[dstar_planner-5]     self.__service.destroy_when_not_in_use()
+[dstar_planner-5] KeyboardInterrupt
+[vuln_event_publisher-6]     node.destroy_node()
+[vuln_event_publisher-6]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 1962, in destroy_node
+[vuln_event_publisher-6]     self.destroy_service(self._services[0])
+[vuln_event_publisher-6]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 1886, in destroy_service
+[vuln_event_publisher-6]     service.destroy()
+[vuln_event_publisher-6]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/service.py", line 123, in destroy
+[vuln_event_publisher-6]     self.__service.destroy_when_not_in_use()
+[vuln_event_publisher-6] KeyboardInterrupt
+[scanner_publisher-2]     node.destroy_node()
+[scanner_publisher-2]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 1968, in destroy_node
+[scanner_publisher-2]     self.__node.destroy_when_not_in_use()
+[scanner_publisher-2] KeyboardInterrupt
+[markov_localizer-3]     node.destroy_node()
+[markov_localizer-3]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 1962, in destroy_node
+[markov_localizer-3]     self.destroy_service(self._services[0])
+[markov_localizer-3]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 1886, in destroy_service
+[markov_localizer-3]     service.destroy()
+[markov_localizer-3]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/service.py", line 123, in destroy
+[markov_localizer-3]     self.__service.destroy_when_not_in_use()
+[markov_localizer-3] KeyboardInterrupt
+[ERROR] [scanner_publisher-2]: process has died [pid 477, exit code -2, cmd '/mnt/c/Users/adith/OneDrive/Desktop/MTech/AI_for_robotics/assignment_2/robotics-assignment-2/ros2_ws/install/ampora_planner/lib/ampora_planner/scanner_publisher --ros-args -r __node:=scanner_publisher --params-file /tmp/launch_params_5k_4gwgr'].
+[ERROR] [grid_mapper-4]: process has died [pid 479, exit code -2, cmd '/mnt/c/Users/adith/OneDrive/Desktop/MTech/AI_for_robotics/assignment_2/robotics-assignment-2/ros2_ws/install/ampora_planner/lib/ampora_planner/grid_mapper --ros-args -r __node:=grid_mapper'].
+[ERROR] [dstar_planner-5]: process has died [pid 480, exit code -2, cmd '/mnt/c/Users/adith/OneDrive/Desktop/MTech/AI_for_robotics/assignment_2/robotics-assignment-2/ros2_ws/install/ampora_planner/lib/ampora_planner/dstar_planner --ros-args -r __node:=dstar_planner'].
+[ERROR] [markov_localizer-3]: process has died [pid 478, exit code -2, cmd '/mnt/c/Users/adith/OneDrive/Desktop/MTech/AI_for_robotics/assignment_2/robotics-assignment-2/ros2_ws/install/ampora_planner/lib/ampora_planner/markov_localizer --ros-args -r __node:=markov_localizer'].
+[ERROR] [vuln_event_publisher-6]: process has died [pid 481, exit code -2, cmd '/mnt/c/Users/adith/OneDrive/Desktop/MTech/AI_for_robotics/assignment_2/robotics-assignment-2/ros2_ws/install/ampora_planner/lib/ampora_planner/vuln_event_publisher --ros-args -r __node:=vuln_event_publisher --params-file /tmp/launch_params_8nyvezu6'].

@@ -1,0 +1,62 @@
+=== ros2 node list ===
+/ampora_static_tf
+/dstar_planner
+/grid_mapper
+/markov_localizer
+/scanner_publisher
+/vuln_event_publisher
+
+=== ros2 topic list -t ===
+/ampora/belief [std_msgs/msg/Float32MultiArray]
+/ampora/ground_truth [geometry_msgs/msg/PoseStamped]
+/ampora/planner_status [std_msgs/msg/String]
+/ampora/pose_estimate [geometry_msgs/msg/PoseStamped]
+/ampora/remediation_path [nav_msgs/msg/Path]
+/ampora/risk_map [nav_msgs/msg/OccupancyGrid]
+/ampora/scanner [std_msgs/msg/Float32]
+/ampora/vuln_events [std_msgs/msg/String]
+/parameter_events [rcl_interfaces/msg/ParameterEvent]
+/rosout [rcl_interfaces/msg/Log]
+/tf_static [tf2_msgs/msg/TFMessage]
+
+=== ros2 topic info (per AMPORA topic) ===
+--- /ampora/belief ---
+Type: std_msgs/msg/Float32MultiArray
+Publisher count: 1
+Subscription count: 0
+
+--- /ampora/ground_truth ---
+Type: geometry_msgs/msg/PoseStamped
+Publisher count: 1
+Subscription count: 1
+
+--- /ampora/planner_status ---
+Type: std_msgs/msg/String
+Publisher count: 1
+Subscription count: 0
+
+--- /ampora/pose_estimate ---
+Type: geometry_msgs/msg/PoseStamped
+Publisher count: 1
+Subscription count: 1
+
+--- /ampora/remediation_path ---
+Type: nav_msgs/msg/Path
+Publisher count: 1
+Subscription count: 0
+
+--- /ampora/risk_map ---
+Type: nav_msgs/msg/OccupancyGrid
+Publisher count: 1
+Subscription count: 1
+
+--- /ampora/scanner ---
+Type: std_msgs/msg/Float32
+Publisher count: 1
+Subscription count: 2
+
+--- /ampora/vuln_events ---
+Type: std_msgs/msg/String
+Publisher count: 1
+Subscription count: 1
+

@@ -1,0 +1,2 @@
+data: '{"trigger": "vuln_event", "path": ["Commit", "Build", "Scan", "Train", "Validate", "Deploy", "Monitor"], "cost": 19.68, "vertices_touched": ["Build", "Commit", "Scan"], "vertices_touched_count": 3, "vertices_total": 8, "active_overrides": {}}'
+---
