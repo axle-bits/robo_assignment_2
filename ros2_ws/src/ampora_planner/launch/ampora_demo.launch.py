@@ -80,6 +80,13 @@ def generate_launch_description():
             parameters=[{'period': vuln_period}],
         ),
 
+        # Text annotations for RViz. Pure presentation: no other node depends
+        # on it, and the graph behaves identically without it.
+        Node(
+            package='ampora_planner', executable='scene_labels',
+            name='scene_labels', output='screen',
+        ),
+
         Node(
             package='rviz2', executable='rviz2', name='rviz2',
             arguments=['-d', rviz_config],

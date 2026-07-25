@@ -60,11 +60,46 @@ run as a live ROS2 node graph, not just in the notebook.
 | `/ampora/vuln_events` | `std_msgs/String` (JSON) | vuln_event_publisher |
 | `/ampora/remediation_path` | `nav_msgs/Path` | dstar_planner |
 | `/ampora/planner_status` | `std_msgs/String` (JSON) | dstar_planner |
+| `/ampora/scene_labels` | `visualization_msgs/MarkerArray` | scene_labels |
 
 The risk map is published as a standard `nav_msgs/OccupancyGrid` and the plan as
 a standard `nav_msgs/Path`, so both render directly in RViz with no custom
 plugin. Ground truth is published only so localization error can be measured;
 nothing in the estimation chain subscribes to it.
+
+### Reading the RViz view
+
+```
+                    AMPORA|risk-map:dark=hotspot|planned-path:red
+
+   Excellent  |                                          |
+   Good       |     lighter cells = low risk             |
+   Moderate   |======== red line: planned route =========|
+   Poor       |                          BLACK = hotspot |
+   Critical   |            \/ dip to Remediate           |
+              +------------------------------------------+
+               Commit Build Scan Train Validate Deploy Monitor
+
+              route=via-Remediate|cost=20.06
+              replan-touched=3/8-vertices|CVE=Scan->Train
+```
+
+- **Grid cells** are the risk map. Light means low probability of a
+  vulnerability hotspot, black means high. Mid grey is the 0.5 prior, meaning
+  that cell has not been observed yet.
+- **Columns** are pipeline stages, **rows** are security posture bins. Both are
+  labelled by the `scene_labels` node.
+- **Red line** is the current plan. Normally it runs straight along the
+  Moderate row. When a CVE raises the cost of `Scan -> Train`, it dips down to
+  the amber `Remediate` node and back up, which is the replan happening.
+- **Blue arrow** is the localized pose estimate, **green arrow** is ground
+  truth. The gap between them is the localization error.
+- **Green text** underneath is live planner status, including how many vertices
+  the last replan re-expanded.
+
+The labels are published by `scene_labels`, which exists purely for
+visualization. No other node subscribes to it and the graph behaves identically
+without it.
 
 ### Design notes
 

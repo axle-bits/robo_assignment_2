@@ -24,7 +24,7 @@ Visualization Manager:
       Name: RiskMap
       Enabled: true
       Alpha: 0.8
-      Color Scheme: costmap
+      Color Scheme: map
       Draw Behind: true
       Update Topic:
         Value: /ampora/risk_map_updates
@@ -42,10 +42,21 @@ Visualization Manager:
       Color: 255; 25; 25
       Line Style: Billboards
       Line Width: 0.12
-      Pose Style: Axes
+      Pose Style: None
       Radius: 0.08
       Topic:
         Value: /ampora/remediation_path
+        Depth: 1
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+    - Class: rviz_default_plugins/MarkerArray
+      Name: SceneLabels
+      Enabled: true
+      Namespaces:
+        ampora_labels: true
+      Topic:
+        Value: /ampora/scene_labels
         Depth: 1
         Durability Policy: Transient Local
         History Policy: Keep Last
@@ -95,9 +106,9 @@ Visualization Manager:
       Name: TopDown
       Target Frame: <Fixed Frame>
       Angle: 0
-      Scale: 90
+      Scale: 62
       X: 3
-      Y: 2
+      Y: 1.7
     Saved: ~
 Window Geometry:
   Displays:

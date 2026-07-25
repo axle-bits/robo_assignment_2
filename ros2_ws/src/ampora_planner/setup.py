@@ -29,6 +29,7 @@ setup(
             'grid_mapper = ampora_planner.nodes.grid_mapper:main',
             'dstar_planner = ampora_planner.nodes.dstar_planner:main',
             'vuln_event_publisher = ampora_planner.nodes.vuln_event_publisher:main',
+            'scene_labels = ampora_planner.nodes.scene_labels:main',
         ],
     },
 )
