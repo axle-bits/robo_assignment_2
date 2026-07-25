@@ -61,38 +61,11 @@ Visualization Manager:
         Durability Policy: Transient Local
         History Policy: Keep Last
         Reliability Policy: Reliable
-    - Class: rviz_default_plugins/Pose
-      Name: LocalizedPose
-      Enabled: true
-      Color: 20; 100; 255
-      Alpha: 1
-      Shape: Arrow
-      Shaft Length: 0.5
-      Shaft Radius: 0.06
-      Head Length: 0.2
-      Head Radius: 0.12
-      Topic:
-        Value: /ampora/pose_estimate
-        Depth: 5
-        Durability Policy: Volatile
-        History Policy: Keep Last
-        Reliability Policy: Reliable
-    - Class: rviz_default_plugins/Pose
-      Name: GroundTruth
-      Enabled: true
-      Color: 20; 200; 20
-      Alpha: 1
-      Shape: Arrow
-      Shaft Length: 0.5
-      Shaft Radius: 0.06
-      Head Length: 0.2
-      Head Radius: 0.12
-      Topic:
-        Value: /ampora/ground_truth
-        Depth: 5
-        Durability Policy: Volatile
-        History Policy: Keep Last
-        Reliability Policy: Reliable
+    # The true and estimated cells are drawn as spheres inside the SceneLabels
+    # marker array above. They were previously Pose displays rendered as
+    # arrows, which was misleading: the filter estimates a discrete cell and
+    # publishes an identity orientation, so every arrow pointed along +X
+    # regardless of state and implied a heading that does not exist.
   Global Options:
     Background Color: 48; 48; 48
     Fixed Frame: map

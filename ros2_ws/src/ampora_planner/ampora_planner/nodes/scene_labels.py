@@ -16,6 +16,7 @@ data only, and none of them depend on this node running.
 import json
 
 import rclpy
+from geometry_msgs.msg import Point, PoseStamped
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
 from std_msgs.msg import String
@@ -42,10 +43,14 @@ ID_POSTURE = 100
 ID_REMEDIATE = 200
 ID_TITLE = 201
 ID_STATUS = 202
+ID_TRUTH = 300
+ID_ESTIMATE = 301
+ID_ERROR_LINE = 302
 
 WHITE = (0.95, 0.95, 0.95)
 AMBER = (1.0, 0.75, 0.1)
-GREEN = (0.4, 0.9, 0.4)
+GREEN = (0.35, 0.9, 0.35)
+BLUE = (0.3, 0.6, 1.0)
 
 
 class SceneLabelsNode(Node):
@@ -54,8 +59,13 @@ class SceneLabelsNode(Node):
         super().__init__('scene_labels')
 
         self.status = None
+        self.truth = None
+        self.estimate = None
+
         self.pub = self.create_publisher(MarkerArray, '/ampora/scene_labels', LATCHED)
         self.create_subscription(String, '/ampora/planner_status', self.on_status, 10)
+        self.create_subscription(PoseStamped, '/ampora/ground_truth', self.on_truth, 10)
+        self.create_subscription(PoseStamped, '/ampora/pose_estimate', self.on_estimate, 10)
 
         # Republish periodically so an RViz started later still picks the
         # labels up even if the latched sample was missed.
@@ -70,6 +80,13 @@ class SceneLabelsNode(Node):
         except ValueError:
             self.get_logger().warn('could not parse planner status for display')
             return
+        self.publish_labels()
+
+    def on_truth(self, msg):
+        self.truth = (msg.pose.position.x, msg.pose.position.y)
+
+    def on_estimate(self, msg):
+        self.estimate = (msg.pose.position.x, msg.pose.position.y)
         self.publish_labels()
 
     def _text(self, marker_id, text, x, y, scale=0.26, colour=WHITE):
@@ -115,7 +132,64 @@ class SceneLabelsNode(Node):
         markers.markers.append(self._text(
             ID_STATUS, self._status_text(), 3.0, -1.60, scale=0.26, colour=GREEN))
 
+        markers.markers.extend(self._pose_markers())
+
         self.pub.publish(markers)
+
+    def _pose_markers(self):
+        """True and estimated cell, drawn as spheres joined by an error line.
+
+        Deliberately not arrows. The filter estimates a discrete (stage,
+        posture) cell and has no heading to report, so an arrow would be
+        drawing a direction that does not exist. The gap between the two
+        spheres is the localization error, and the line makes it legible.
+        """
+        out = []
+        # The estimate is a large translucent halo and the truth a small solid
+        # core, so the common case where they coincide still reads as "locked
+        # on" rather than one marker vanishing inside the other.
+        if self.estimate is not None:
+            out.append(self._sphere(ID_ESTIMATE, self.estimate, BLUE, scale=0.46, alpha=0.45))
+        if self.truth is not None:
+            out.append(self._sphere(ID_TRUTH, self.truth, GREEN, scale=0.24))
+        if self.truth is not None and self.estimate is not None:
+            out.append(self._error_line(ID_ERROR_LINE, self.truth, self.estimate))
+        return out
+
+    def _sphere(self, marker_id, cell, colour, scale=0.38, alpha=1.0):
+        marker = Marker()
+        marker.header.frame_id = MAP_FRAME
+        marker.header.stamp = self.get_clock().now().to_msg()
+        marker.ns = 'ampora_labels'
+        marker.id = marker_id
+        marker.type = Marker.SPHERE
+        marker.action = Marker.ADD
+        marker.pose.position.x = float(cell[0])
+        marker.pose.position.y = float(cell[1])
+        marker.pose.position.z = 0.15
+        marker.pose.orientation.w = 1.0
+        marker.scale.x = marker.scale.y = marker.scale.z = scale
+        marker.color.r, marker.color.g, marker.color.b = colour
+        marker.color.a = alpha
+        return marker
+
+    def _error_line(self, marker_id, a, b):
+        marker = Marker()
+        marker.header.frame_id = MAP_FRAME
+        marker.header.stamp = self.get_clock().now().to_msg()
+        marker.ns = 'ampora_labels'
+        marker.id = marker_id
+        marker.type = Marker.LINE_LIST
+        marker.action = Marker.ADD
+        marker.pose.orientation.w = 1.0
+        marker.scale.x = 0.05
+        marker.color.r, marker.color.g, marker.color.b = AMBER
+        marker.color.a = 0.9 if a != b else 0.0  # hide when the estimate is exact
+        marker.points = [
+            Point(x=float(a[0]), y=float(a[1]), z=0.15),
+            Point(x=float(b[0]), y=float(b[1]), z=0.15),
+        ]
+        return marker
 
     def _status_text(self):
         """Compact, space-free status.

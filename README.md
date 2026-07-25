@@ -89,11 +89,18 @@ nothing in the estimation chain subscribes to it.
   that cell has not been observed yet.
 - **Columns** are pipeline stages, **rows** are security posture bins. Both are
   labelled by the `scene_labels` node.
-- **Red line** is the current plan. Normally it runs straight along the
+- **Red line** is the current plan: the cheapest route from `Commit` to
+  `Monitor` that D\* Lite has found. Normally it runs straight along the
   Moderate row. When a CVE raises the cost of `Scan -> Train`, it dips down to
-  the amber `Remediate` node and back up, which is the replan happening.
-- **Blue arrow** is the localized pose estimate, **green arrow** is ground
-  truth. The gap between them is the localization error.
+  the amber `Remediate` node between Scan and Train and comes back up. That
+  V-shaped bend is the replan: the planner has decided that patching and
+  rescanning is now cheaper than pushing a known-vulnerable build forward.
+  The line is a route through the workflow graph, not a physical trajectory.
+- **Green sphere** is the true cell, **translucent blue halo** is the
+  estimated cell. When they coincide the filter is locked on, and an amber
+  line joins them when they are not. Deliberately spheres rather than arrows:
+  the filter estimates a discrete cell and has no heading to report, so an
+  arrow would draw a direction that does not exist.
 - **Green text** underneath is live planner status, including how many vertices
   the last replan re-expanded.
 
