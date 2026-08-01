@@ -8,11 +8,12 @@ mapping is applied consistently across every part of the assignment:
 
 | Robotics concept | AMPORA equivalent |
 |---|---|
-| Robot pose `(x, y, theta)` | `(pipeline stage, security posture, remediation strategy)` |
+| Robot pose `(x, y, theta)` | `(pipeline stage, environment tier, remediation strategy)` |
 | Range sensor reading | Security scanner probe score `z` in `[0, 1]` |
 | Occupancy grid | Per cell probability of a vulnerability hotspot |
 | Obstacle appearing | A CVE firing and spiking an edge cost |
 | Path to goal | Cheapest route through the remediation workflow graph |
+| Environment promotion | Deploy tier advance (Dev -> Staging -> Prod) |
 
 ## Repository layout
 
@@ -67,34 +68,50 @@ a standard `nav_msgs/Path`, so both render directly in RViz with no custom
 plugin. Ground truth is published only so localization error can be measured;
 nothing in the estimation chain subscribes to it.
 
+The D\* Lite planning graph itself has 30 nodes: 7 pipeline stages x 3
+environment tiers (`Dev` / `Staging` / `Prod`) gives 21 core nodes, plus 9
+Remediate nodes — one per environment tier at each of `Scan`, `Train` and
+`Validate`, the stages where a patch-and-retry detour makes sense. The
+`/ampora/risk_map` `OccupancyGrid` published by `grid_mapper` covers only the
+21 core cells (`width: 7`, `height: 3`); the 9 Remediate nodes are not
+separately gridded — each inherits the risk of the (stage, environment) cell
+it detours from.
+
 ### Reading the RViz view
 
 ```
                     AMPORA|risk-map:dark=hotspot|planned-path:red
 
-   Excellent  |                                          |
-   Good       |     lighter cells = low risk             |
-   Moderate   |======== red line: planned route =========|
-   Poor       |                          BLACK = hotspot |
-   Critical   |            \/ dip to Remediate           |
-              +------------------------------------------+
-               Commit Build Scan Train Validate Deploy Monitor
+   Prod      |                                          |
+   Staging   |======== red line: planned route =========|
+   Dev       |     lighter cells = low risk              |
+             |                          BLACK = hotspot |
+             +------------------------------------------+
+              Commit Build Scan Train Validate Deploy Monitor
 
-              route=via-Remediate|cost=20.06
-              replan-touched=3/8-vertices|CVE=Scan->Train
+             replan-touched=2/30-vertices|CVE=Scan|Dev->Train|Dev
 ```
+
+(Not shown above: each environment row also has amber `Remediate` cells
+sitting just below `Scan`, `Train` and `Validate` — 3 in total, one per
+environment tier — which the route can dip into and back out of.)
 
 - **Grid cells** are the risk map. Light means low probability of a
   vulnerability hotspot, black means high. Mid grey is the 0.5 prior, meaning
   that cell has not been observed yet.
-- **Columns** are pipeline stages, **rows** are security posture bins. Both are
-  labelled by the `scene_labels` node.
-- **Red line** is the current plan: the cheapest route from `Commit` to
-  `Monitor` that D\* Lite has found. Normally it runs straight along the
-  Moderate row. When a CVE raises the cost of `Scan -> Train`, it dips down to
-  the amber `Remediate` node between Scan and Train and comes back up. That
-  V-shaped bend is the replan: the planner has decided that patching and
-  rescanning is now cheaper than pushing a known-vulnerable build forward.
+- **Columns** are pipeline stages, **rows** are environment tiers
+  (`Prod`/`Staging`/`Dev`). Both are labelled by the `scene_labels` node.
+- **Red line** is the current plan: the cheapest route from `Commit|Dev` to
+  `Monitor|Prod` that D\* Lite has found. In a captured run it promoted from
+  `Dev` to `Staging` right after `Commit`, held in `Staging` through the rest
+  of the pipeline, and promoted once more to `Prod` at `Monitor`. When a CVE
+  raises the cost of an edge that lies on the current route, the plan can dip
+  down into one of the three amber `Remediate` cells and back up — a
+  patch-and-rescan detour that is cheaper than pushing a known-vulnerable
+  build forward. In the captured run the CVE fired on `Scan|Dev -> Train|Dev`,
+  an edge the route was no longer using (it had already promoted to
+  `Staging`), so the route itself did not change; only 2 of 30 vertices
+  needed re-expansion to confirm that (see "Results from a real run" below).
   The line is a route through the workflow graph, not a physical trajectory.
 - **Green sphere** is the true cell, **translucent blue halo** is the
   estimated cell. When they coincide the filter is locked on, and an amber
@@ -182,31 +199,35 @@ colcon test-result --verbose
 cd ros2_ws/src/ampora_planner && python -m pytest test -q
 ```
 
-35 tests covering the planner, the Bayes filter, the log odds map and the beam
+46 tests covering the planner, the Bayes filter, the log odds map and the beam
 sensor model. The planner tests include a randomised comparison against a
 reference Dijkstra across 200 risk maps, checked both before and after an
 incremental cost change.
 
 ## Results from a real run
 
-From `evidence/summary.txt`:
+From `evidence/summary.txt` (a live ROS2 Jazzy run, 30-node stage x
+environment graph):
 
 | Trigger | Vertices re-expanded |
 |---|---|
-| Initial plan from scratch | 8 of 8 |
-| CVE raises `Scan -> Train` | 3 of 8 |
-| CVE cleared | 3 of 8 |
+| Initial plan from scratch | 30 of 30 |
+| CVE raises `Scan\|Dev -> Train\|Dev` | 2 of 30 |
+| CVE cleared | 2 of 30 |
 
-A single edge cost change re-expands 3 of 8 vertices instead of all 8. This is
-the locality property that motivates an incremental planner, and it is the same
-property the FAR Planner paper studied in Part A exploits at a much larger
-scale.
+A single edge cost change re-expands 2 of 30 vertices instead of all 30. This
+is the locality property that motivates an incremental planner, and it is the
+same property the FAR Planner paper studied in Part A exploits at a much
+larger scale.
 
-Localization error over a run falls from 7 cells to 0 as the belief sharpens.
-The error does not reach zero immediately because the scanner likelihood depends
-only on posture, not on stage, so the sensor carries no direct information about
-the stage axis. That is a property of the sensor model and is documented in
-`ampora_core/localization.py`.
+Localization error over a run starts at 7 cells and converges to 0 as the
+belief sharpens; it briefly spikes again several times later in the same run
+(up to 6 cells) before reconverging to 0 within a few ticks each time. Those
+spikes line up with environment tier changes: the scanner likelihood depends
+only on environment tier, not on stage (see `CELL_TO_ZSTAR` in
+`ampora_core/config.py`), so a promotion or demotion moves the sensor's
+expected reading even though the filter's stage estimate may already be
+correct, and it takes a few more scans to re-sharpen.
 
 ## Notebook
 
