@@ -54,3 +54,8 @@ def test_heuristic_is_admissible_lower_bound_on_direct_hops():
 def test_heuristic_is_symmetric_in_hop_count():
     a, b = node_name('Commit', 'Dev'), node_name('Monitor', 'Prod')
     assert heuristic(a, b) == heuristic(b, a)
+
+
+def test_heuristic_is_zero_for_remediate_node_against_itself():
+    r = remediate_name('Scan', 'Dev')
+    assert heuristic(r, r) == 0.0

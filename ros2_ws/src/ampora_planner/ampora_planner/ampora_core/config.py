@@ -144,6 +144,8 @@ def heuristic(a, b):
     Not claimed to be consistent (direction costs are asymmetric), only
     admissible, which is what D* Lite's correctness actually needs.
     """
+    if a == b:
+        return 0.0
     (sa, ea), (sb, eb) = NODE_TO_CELL[a], NODE_TO_CELL[b]
     dist = abs(sa - sb) + abs(ea - eb)
     if a in REMEDIATE_NODES:
