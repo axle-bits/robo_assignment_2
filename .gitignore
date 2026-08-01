@@ -2,6 +2,7 @@
 *.local.md
 ROS2_BITS_VirtualLabs_Setup.md
 docs/superpowers/
+.superpowers/
 
 # ROS2 / colcon build artefacts
 ros2_ws/build/
