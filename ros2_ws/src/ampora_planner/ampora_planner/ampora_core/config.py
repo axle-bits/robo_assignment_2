@@ -56,7 +56,9 @@ BEAM_PARAMS = {
 # --------------------------------------------------------------------------
 # 2D grid: pipeline stage (columns) x deployment environment tier (rows),
 # plus a Remediation cell attached to each (stage, env) pair at the stages
-# where a patch-and-retry detour makes sense.
+# where a patch-and-retry detour makes sense. Remediation is a forward bypass:
+# core_node -> remediate_node -> next_stage_node. This allows CVE hedging without
+# the need to cross the same spiked edge again.
 # --------------------------------------------------------------------------
 
 ENVIRONMENTS = ['Dev', 'Staging', 'Prod']
@@ -126,7 +128,7 @@ def _build_base_edges():
             if s in REMEDIATION_STAGES:
                 r = remediate_name(s, e)
                 edges.append((u, r, REMEDIATE_IN_COST))
-                edges.append((r, u, REMEDIATE_OUT_COST))
+                edges.append((r, node_name(STAGES[si + 1], e), REMEDIATE_OUT_COST))
     return edges
 
 

@@ -2,7 +2,7 @@
 
 from ampora_planner.ampora_core.config import (
     BASE_EDGES, ENVIRONMENTS, GOAL_NODE, MIN_EDGE_COST, N_ENV, N_STAGES,
-    NODES, NODE_TO_CELL, REMEDIATE_NODES, START_NODE, STAGES, heuristic,
+    NODES, NODE_TO_CELL, REMEDIATE_NODES, START_NODE, STAGE_IDX, STAGES, heuristic,
     node_name, remediate_name,
 )
 
@@ -27,16 +27,26 @@ def test_every_node_has_a_cell():
         assert 0 <= ei < N_ENV
 
 
-def test_remediation_edges_are_reciprocal():
+def test_remediation_edges_lead_forward_to_next_stage():
+    """Remediate nodes are forward bypasses: core -> remediate -> next_stage."""
     graph = {n: {} for n in NODES}
     for u, v, cost in BASE_EDGES:
         graph[u][v] = cost
     for r in REMEDIATE_NODES:
+        # r is remediate_name(stage, env); find its one inbound edge (origin)
+        # and confirm its one outbound edge lands on the NEXT stage, same env.
         origin_edges = [(u, v) for u, v, _ in BASE_EDGES if v == r]
         assert len(origin_edges) == 1
         origin = origin_edges[0][0]
         assert r in graph[origin]
-        assert origin in graph[r]
+        outbound = list(graph[r].keys())
+        assert len(outbound) == 1
+        # Extract stage and env from remediate_name format: 'Remediate|Stage|Env'
+        parts = r.split('|')
+        stage = parts[1]
+        env = parts[2]
+        next_stage = STAGES[STAGE_IDX[stage] + 1]
+        assert outbound[0] == node_name(next_stage, env)
 
 
 def test_heuristic_is_zero_at_goal():
