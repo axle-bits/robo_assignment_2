@@ -93,8 +93,8 @@ it detours from.
 ```
 
 (Not shown above: each environment row also has amber `Remediate` cells
-sitting just below `Scan`, `Train` and `Validate` — 3 in total, one per
-environment tier — which the route can dip into and back out of.)
+sitting just below `Scan`, `Train` and `Validate` — 3 per environment tier,
+9 in total — which the route can dip into and back out of.)
 
 - **Grid cells** are the risk map. Light means low probability of a
   vulnerability hotspot, black means high. Mid grey is the 0.5 prior, meaning
@@ -106,13 +106,21 @@ environment tier — which the route can dip into and back out of.)
   `Dev` to `Staging` right after `Commit`, held in `Staging` through the rest
   of the pipeline, and promoted once more to `Prod` at `Monitor`. When a CVE
   raises the cost of an edge that lies on the current route, the plan can dip
-  down into one of the three amber `Remediate` cells and back up — a
+  down into one of the nine amber `Remediate` cells and back up — a
   patch-and-rescan detour that is cheaper than pushing a known-vulnerable
-  build forward. In the captured run the CVE fired on `Scan|Dev -> Train|Dev`,
-  an edge the route was no longer using (it had already promoted to
-  `Staging`), so the route itself did not change; only 2 of 30 vertices
-  needed re-expansion to confirm that (see "Results from a real run" below).
-  The line is a route through the workflow graph, not a physical trajectory.
+  build forward. `vuln_event_publisher` fires the CVE on `Scan -> Train` in
+  **all three** environment tiers at once, modelling a vulnerability in a
+  shared dependency. That matters: spiking one lane only is trivially bypassed
+  by promoting to another tier first and crossing the un-spiked copy of the
+  same edge there, so a single-lane CVE leaves the route unchanged and the
+  demo shows nothing. With all three lanes spiked there is no cheap way
+  around and the plan genuinely detours through a `Remediate` cell. The run
+  captured in `evidence/` predates that change and shows the single-lane
+  behaviour: the CVE fired only on `Scan|Dev -> Train|Dev`, an edge the route
+  was no longer using (it had already promoted to `Staging`), so the route
+  itself did not change; only 2 of 30 vertices needed re-expansion to confirm
+  that (see "Results from a real run" below). The line is a route through the
+  workflow graph, not a physical trajectory.
 - **Green sphere** is the true cell, **translucent blue halo** is the
   estimated cell. When they coincide the filter is locked on, and an amber
   line joins them when they are not. Deliberately spheres rather than arrows:
@@ -142,12 +150,32 @@ image.
 implemented on `math.erf`. The nodes need nothing beyond `numpy` on top of a
 standard `ros-base` install.
 
-**D\* Lite runs with `h = 0`.** Pipeline stages have no metric embedding, so
-there is no admissible distance estimate between, say, `Scan` and `Deploy`.
-A zero heuristic is the honest choice rather than an invented one. This is a
-legitimate degenerate case that reduces to incremental Dijkstra while keeping
-the property the planner is actually used for: a cost change re-expands only
-the vertices it affects.
+**D\* Lite runs with a real, admissible heuristic.** The state space is a
+genuine 2D grid — 7 pipeline stages by 3 environment tiers — so every node has
+a `(stage, environment)` coordinate and the Manhattan distance between two
+nodes, times the cheapest possible per-hop cost (`MIN_EDGE_COST`, 1.0), is a
+true lower bound on the remaining cost. That is what `config.heuristic`
+computes, and D\* Lite uses it directly in its key calculation. Entering a
+`Remediate` node costs one extra hop before the route can continue, so the
+estimate adds one hop for a Remediate destination; exiting one is an ordinary
+forward hop and needs no compensation. The heuristic is admissible but
+deliberately not claimed to be *consistent*, because direction costs are
+asymmetric (a rollback costs more than an advance) — admissibility is what
+D\* Lite's correctness argument actually requires. `test_config.py` checks
+`heuristic(a, b) <=` the true Dijkstra cost for every ordered pair of the 30
+nodes across the uniform prior and five random risk maps.
+
+**The heuristic does not speed this graph up, and that is reported as
+measured.** On the notebook's initial solve, against Section B's learned risk
+map, it trims heap pops from 28 to 27 — about 4%. On this package's
+uniform-prior graph it saves nothing at all: 30 pops either way.
+`MIN_EDGE_COST` is 1.0 while real edge costs after risk penalties run roughly
+4.0 to 7.0, so the bound is four to seven times looser than reality: far too
+loose to prune a graph this small and this densely connected. No speed-up is
+claimed on the strength of it (`test_dstar_lite.py` asserts only that the
+heuristic never makes things *worse* and agrees with `h=0` on cost). The
+property the planner is actually used for is unaffected either way: a cost
+change re-expands only the vertices it affects.
 
 ## Build and run
 
@@ -199,10 +227,11 @@ colcon test-result --verbose
 cd ros2_ws/src/ampora_planner && python -m pytest test -q
 ```
 
-46 tests covering the planner, the Bayes filter, the log odds map and the beam
+48 tests covering the planner, the Bayes filter, the log odds map and the beam
 sensor model. The planner tests include a randomised comparison against a
 reference Dijkstra across 200 risk maps, checked both before and after an
-incremental cost change.
+incremental cost change, and an all-pairs check that the D\* Lite heuristic
+never exceeds the true shortest cost between any two of the 30 nodes.
 
 ## Results from a real run
 
@@ -220,14 +249,39 @@ is the locality property that motivates an incremental planner, and it is the
 same property the FAR Planner paper studied in Part A exploits at a much
 larger scale.
 
-Localization error over a run starts at 7 cells and converges to 0 as the
-belief sharpens; it briefly spikes again several times later in the same run
-(up to 6 cells) before reconverging to 0 within a few ticks each time. Those
-spikes line up with environment tier changes: the scanner likelihood depends
-only on environment tier, not on stage (see `CELL_TO_ZSTAR` in
-`ampora_core/config.py`), so a promotion or demotion moves the sensor's
-expected reading even though the filter's stage estimate may already be
-correct, and it takes a few more scans to re-sharpen.
+Localization error over a run starts at 7 cells, falls to 0 within about eight
+ticks, and then spikes back to 6 cells several times before settling again.
+That shape is worth reading carefully, because the two grid axes are not
+observed the same way.
+
+The **environment tier** estimate is genuinely data driven. The scanner's
+expected reading is a function of the tier alone (`CELL_TO_ZSTAR` in
+`ampora_core/config.py` gives Dev 0.20, Staging 0.35, Prod 0.50), so each scan
+carries real information about which row the pipeline is on and the belief
+sharpens onto it from evidence.
+
+The **stage** estimate is not. Because `CELL_TO_ZSTAR` does not vary along the
+stage axis, the likelihood is flat across all 7 stages within a row: no scan
+ever tells the filter which column it is in. The stage marginal is driven
+entirely by the motion model prior, which is forward biased and treats
+`Monitor` as a self-absorbing end state, so probability mass drains into
+`Monitor` and stays there. The captured run makes this unmistakable — the
+MAP stage estimate is `Monitor` on *every* tick of the run, from the very
+first scan to the last. Only the tier estimate ever moves. This is a
+structural observability limit of the sensor model, not a tuning problem.
+
+So the error trace is really a picture of the *ground truth* moving against a
+pinned stage estimate. The long stretches at 0 error are ticks where the
+pipeline genuinely is sitting at `Monitor` in a correctly identified tier: the
+estimate is right because the prior happens to point where the truth ended up,
+not because the filter resolved the stage from evidence. The 6-cell spikes are
+promotion events — the simulator advances the tier and resets the stage to
+`Commit`, a 6-stage jump in one tick — and the error then walks back down to 0
+as the *pipeline* advances from `Commit` toward `Monitor` again, one stage per
+tick, while the estimate stays put. Reading it as "the belief sharpens onto
+the truth" would overstate what the sensor supports on the stage axis. Making
+that axis genuinely observable would need a scanner whose expected reading
+also varies by stage, which is a model change deliberately out of scope here.
 
 ## Notebook
 
