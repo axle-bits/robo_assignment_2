@@ -4,6 +4,7 @@
 /grid_mapper
 /markov_localizer
 /scanner_publisher
+/scene_labels
 /vuln_event_publisher
 
 === ros2 topic list -t ===
@@ -14,6 +15,7 @@
 /ampora/remediation_path [nav_msgs/msg/Path]
 /ampora/risk_map [nav_msgs/msg/OccupancyGrid]
 /ampora/scanner [std_msgs/msg/Float32]
+/ampora/scene_labels [visualization_msgs/msg/MarkerArray]
 /ampora/vuln_events [std_msgs/msg/String]
 /parameter_events [rcl_interfaces/msg/ParameterEvent]
 /rosout [rcl_interfaces/msg/Log]
@@ -28,17 +30,17 @@ Subscription count: 0
 --- /ampora/ground_truth ---
 Type: geometry_msgs/msg/PoseStamped
 Publisher count: 1
-Subscription count: 1
+Subscription count: 2
 
 --- /ampora/planner_status ---
 Type: std_msgs/msg/String
 Publisher count: 1
-Subscription count: 0
+Subscription count: 1
 
 --- /ampora/pose_estimate ---
 Type: geometry_msgs/msg/PoseStamped
 Publisher count: 1
-Subscription count: 1
+Subscription count: 2
 
 --- /ampora/remediation_path ---
 Type: nav_msgs/msg/Path
@@ -54,6 +56,11 @@ Subscription count: 1
 Type: std_msgs/msg/Float32
 Publisher count: 1
 Subscription count: 2
+
+--- /ampora/scene_labels ---
+Type: visualization_msgs/msg/MarkerArray
+Publisher count: 1
+Subscription count: 0
 
 --- /ampora/vuln_events ---
 Type: std_msgs/msg/String

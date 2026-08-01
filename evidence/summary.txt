@@ -1,58 +1,94 @@
 === replan summary (from launch output) ===
-[dstar_planner-5] [INFO] [1784954514.453142810] [dstar_planner]: [startup] path=Commit -> Build -> Scan -> Train -> Validate -> Deploy -> Monitor cost=24.0 touched 8/8 vertices
-[dstar_planner-5] [INFO] [1784954515.559619917] [dstar_planner]: [risk_map_update] path=Commit -> Build -> Scan -> Train -> Validate -> Deploy -> Monitor cost=24.54 touched 7/8 vertices
-[dstar_planner-5] [INFO] [1784954516.121348777] [dstar_planner]: [risk_map_update] path=Commit -> Build -> Scan -> Train -> Validate -> Deploy -> Monitor cost=23.7 touched 7/8 vertices
-[dstar_planner-5] [INFO] [1784954517.315968934] [dstar_planner]: [risk_map_update] path=Commit -> Build -> Scan -> Train -> Validate -> Deploy -> Monitor cost=20.52 touched 7/8 vertices
-[dstar_planner-5] [INFO] [1784954519.335324395] [dstar_planner]: [vuln_event] path=Commit -> Build -> Scan -> Remediate -> Train -> Validate -> Deploy -> Monitor cost=22.52 touched 3/8 vertices
-[dstar_planner-5] [INFO] [1784954519.732871838] [dstar_planner]: [risk_map_update] path=Commit -> Build -> Scan -> Remediate -> Train -> Validate -> Deploy -> Monitor cost=21.68 touched 7/8 vertices
-[dstar_planner-5] [INFO] [1784954524.330159545] [dstar_planner]: [vuln_event] path=Commit -> Build -> Scan -> Train -> Validate -> Deploy -> Monitor cost=19.68 touched 3/8 vertices
-[dstar_planner-5] [INFO] [1784954528.720192139] [dstar_planner]: [risk_map_update] path=Commit -> Build -> Scan -> Train -> Validate -> Deploy -> Monitor cost=19.2 touched 7/8 vertices
-[dstar_planner-5] [INFO] [1784954529.324101628] [dstar_planner]: [vuln_event] path=Commit -> Build -> Scan -> Remediate -> Train -> Validate -> Deploy -> Monitor cost=21.2 touched 3/8 vertices
-[dstar_planner-5] [INFO] [1784954531.124919391] [dstar_planner]: [risk_map_update] path=Commit -> Build -> Scan -> Remediate -> Train -> Validate -> Deploy -> Monitor cost=20.9 touched 6/8 vertices
-[dstar_planner-5] [INFO] [1784954534.379960750] [dstar_planner]: [vuln_event] path=Commit -> Build -> Scan -> Train -> Validate -> Deploy -> Monitor cost=18.9 touched 3/8 vertices
-[dstar_planner-5] [INFO] [1784954539.374235916] [dstar_planner]: [vuln_event] path=Commit -> Build -> Scan -> Remediate -> Train -> Validate -> Deploy -> Monitor cost=20.9 touched 3/8 vertices
-[dstar_planner-5] [INFO] [1784954539.563341496] [dstar_planner]: [risk_map_update] path=Commit -> Build -> Scan -> Remediate -> Train -> Validate -> Deploy -> Monitor cost=20.72 touched 7/8 vertices
+[dstar_planner-5] [INFO] [1785577562.564048361] [dstar_planner]: [startup] path=Commit|Dev -> Build|Dev -> Scan|Dev -> Train|Dev -> Validate|Dev -> Deploy|Dev -> Monitor|Dev -> Monitor|Staging -> Monitor|Prod cost=34.0 touched 30/30 vertices
+[dstar_planner-5] [INFO] [1785577562.965533989] [dstar_planner]: [risk_map_update] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=30.94 touched 3/30 vertices
+[dstar_planner-5] [INFO] [1785577563.564763887] [dstar_planner]: [risk_map_update] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=27.88 touched 29/30 vertices
+[dstar_planner-5] [INFO] [1785577564.163193967] [dstar_planner]: [risk_map_update] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=25.0 touched 29/30 vertices
+[dstar_planner-5] [INFO] [1785577564.764358025] [dstar_planner]: [risk_map_update] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=24.04 touched 29/30 vertices
+[dstar_planner-5] [INFO] [1785577565.363181935] [dstar_planner]: [risk_map_update] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=22.54 touched 28/30 vertices
+[dstar_planner-5] [INFO] [1785577565.963137882] [dstar_planner]: [risk_map_update] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=22.42 touched 28/30 vertices
+[dstar_planner-5] [INFO] [1785577566.563116893] [dstar_planner]: [risk_map_update] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=23.02 touched 28/30 vertices
+[dstar_planner-5] [INFO] [1785577567.162383155] [dstar_planner]: [risk_map_update] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=22.6 touched 28/30 vertices
+[dstar_planner-5] [INFO] [1785577567.374627370] [dstar_planner]: [vuln_event] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=22.6 touched 0/30 vertices
+[dstar_planner-5] [INFO] [1785577567.773715632] [dstar_planner]: [risk_map_update] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=22.24 touched 28/30 vertices
+[dstar_planner-5] [INFO] [1785577568.380196799] [dstar_planner]: [risk_map_update] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=22.24 touched 6/30 vertices
+[dstar_planner-5] [INFO] [1785577568.964715600] [dstar_planner]: [risk_map_update] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=22.24 touched 6/30 vertices
+[dstar_planner-5] [INFO] [1785577569.560846099] [dstar_planner]: [risk_map_update] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=22.24 touched 6/30 vertices
+[dstar_planner-5] [INFO] [1785577570.160381536] [dstar_planner]: [risk_map_update] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=22.24 touched 6/30 vertices
+[dstar_planner-5] [INFO] [1785577570.759962970] [dstar_planner]: [risk_map_update] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=22.24 touched 6/30 vertices
+[dstar_planner-5] [INFO] [1785577571.361464989] [dstar_planner]: [risk_map_update] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=22.24 touched 6/30 vertices
+[dstar_planner-5] [INFO] [1785577571.961094897] [dstar_planner]: [risk_map_update] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=22.24 touched 7/30 vertices
+[dstar_planner-5] [INFO] [1785577572.378355119] [dstar_planner]: [vuln_event] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=22.24 touched 2/30 vertices
+[dstar_planner-5] [INFO] [1785577572.561999729] [dstar_planner]: [risk_map_update] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=22.24 touched 7/30 vertices
+[dstar_planner-5] [INFO] [1785577573.163793595] [dstar_planner]: [risk_map_update] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=22.24 touched 7/30 vertices
+[dstar_planner-5] [INFO] [1785577577.383198210] [dstar_planner]: [vuln_event] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=22.24 touched 2/30 vertices
+[dstar_planner-5] [INFO] [1785577578.563505947] [dstar_planner]: [risk_map_update] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=22.18 touched 28/30 vertices
+[dstar_planner-5] [INFO] [1785577579.161677634] [dstar_planner]: [risk_map_update] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=23.38 touched 28/30 vertices
+[dstar_planner-5] [INFO] [1785577579.766421056] [dstar_planner]: [risk_map_update] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=23.02 touched 28/30 vertices
+[dstar_planner-5] [INFO] [1785577580.367728959] [dstar_planner]: [risk_map_update] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=22.42 touched 28/30 vertices
+[dstar_planner-5] [INFO] [1785577580.961791077] [dstar_planner]: [risk_map_update] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=22.24 touched 28/30 vertices
+[dstar_planner-5] [INFO] [1785577581.563575977] [dstar_planner]: [risk_map_update] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=23.08 touched 28/30 vertices
+[dstar_planner-5] [INFO] [1785577582.163785341] [dstar_planner]: [risk_map_update] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=22.6 touched 28/30 vertices
+[dstar_planner-5] [INFO] [1785577582.365113088] [dstar_planner]: [vuln_event] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=22.6 touched 2/30 vertices
+[dstar_planner-5] [INFO] [1785577582.761851066] [dstar_planner]: [risk_map_update] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=22.54 touched 28/30 vertices
+[dstar_planner-5] [INFO] [1785577583.363381765] [dstar_planner]: [risk_map_update] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=23.32 touched 28/30 vertices
+[dstar_planner-5] [INFO] [1785577583.965501010] [dstar_planner]: [risk_map_update] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=22.48 touched 28/30 vertices
+[dstar_planner-5] [INFO] [1785577584.563196238] [dstar_planner]: [risk_map_update] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=23.68 touched 28/30 vertices
+[dstar_planner-5] [INFO] [1785577585.162401055] [dstar_planner]: [risk_map_update] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=22.78 touched 28/30 vertices
+[dstar_planner-5] [INFO] [1785577585.762806784] [dstar_planner]: [risk_map_update] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=27.28 touched 29/30 vertices
+[dstar_planner-5] [INFO] [1785577586.362192479] [dstar_planner]: [risk_map_update] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=26.56 touched 27/30 vertices
+[dstar_planner-5] [INFO] [1785577586.964066684] [dstar_planner]: [risk_map_update] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=27.28 touched 27/30 vertices
+[dstar_planner-5] [INFO] [1785577587.389241404] [dstar_planner]: [vuln_event] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=27.28 touched 2/30 vertices
+[dstar_planner-5] [INFO] [1785577587.563377247] [dstar_planner]: [risk_map_update] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=27.46 touched 27/30 vertices
+[dstar_planner-5] [INFO] [1785577588.163327528] [dstar_planner]: [risk_map_update] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=27.82 touched 27/30 vertices
+[dstar_planner-5] [INFO] [1785577588.762906732] [dstar_planner]: [risk_map_update] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=27.76 touched 27/30 vertices
+[dstar_planner-5] [INFO] [1785577589.362900024] [dstar_planner]: [risk_map_update] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=27.46 touched 27/30 vertices
+[dstar_planner-5] [INFO] [1785577589.963991889] [dstar_planner]: [risk_map_update] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=26.86 touched 27/30 vertices
+[dstar_planner-5] [INFO] [1785577590.562714516] [dstar_planner]: [risk_map_update] path=Commit|Dev -> Commit|Staging -> Build|Staging -> Scan|Staging -> Train|Staging -> Validate|Staging -> Deploy|Staging -> Monitor|Staging -> Monitor|Prod cost=27.58 touched 27/30 vertices
 
 === localization error trace ===
 error=7 cells  mean=7.00
+error=6 cells  mean=6.50
 error=5 cells  mean=6.00
-error=5 cells  mean=5.67
-error=3 cells  mean=5.00
-error=4 cells  mean=4.80
-error=3 cells  mean=4.50
-error=2 cells  mean=4.14
-error=0 cells  mean=3.62
-error=1 cells  mean=3.33
+error=4 cells  mean=5.50
+error=4 cells  mean=5.20
+error=4 cells  mean=5.00
+error=2 cells  mean=4.57
+error=1 cells  mean=4.12
+error=0 cells  mean=3.67
+error=0 cells  mean=3.30
 error=0 cells  mean=3.00
-error=0 cells  mean=2.73
-error=1 cells  mean=2.58
-error=0 cells  mean=2.38
-error=0 cells  mean=2.21
-error=1 cells  mean=2.13
-error=0 cells  mean=2.00
+error=0 cells  mean=2.75
+error=0 cells  mean=2.54
+error=0 cells  mean=2.36
+error=0 cells  mean=2.20
+error=0 cells  mean=2.06
+error=1 cells  mean=2.00
+error=0 cells  mean=1.89
+error=0 cells  mean=1.79
+error=0 cells  mean=1.70
+error=0 cells  mean=1.62
+error=0 cells  mean=1.55
+error=0 cells  mean=1.48
+error=0 cells  mean=1.42
+error=6 cells  mean=1.60
+error=6 cells  mean=1.77
+error=5 cells  mean=1.89
+error=3 cells  mean=1.93
+error=3 cells  mean=1.97
+error=2 cells  mean=1.97
 error=1 cells  mean=1.94
-error=0 cells  mean=1.83
-error=1 cells  mean=1.79
-error=1 cells  mean=1.75
-error=0 cells  mean=1.67
-error=2 cells  mean=1.68
-error=0 cells  mean=1.61
-error=1 cells  mean=1.58
-error=1 cells  mean=1.56
-error=1 cells  mean=1.54
-error=2 cells  mean=1.56
-error=0 cells  mean=1.50
-error=0 cells  mean=1.45
-error=1 cells  mean=1.43
-error=0 cells  mean=1.39
-error=0 cells  mean=1.34
-error=0 cells  mean=1.30
-error=0 cells  mean=1.26
-error=0 cells  mean=1.23
-error=0 cells  mean=1.19
-error=0 cells  mean=1.16
-error=0 cells  mean=1.13
-error=0 cells  mean=1.10
-error=1 cells  mean=1.10
-error=1 cells  mean=1.10
-error=2 cells  mean=1.12
+error=1 cells  mean=1.91
+error=0 cells  mean=1.85
+error=6 cells  mean=1.97
+error=5 cells  mean=2.06
+error=4 cells  mean=2.11
+error=3 cells  mean=2.14
+error=2 cells  mean=2.13
+error=1 cells  mean=2.10
+error=0 cells  mean=2.05
+error=0 cells  mean=2.00
+error=0 cells  mean=1.95
+error=0 cells  mean=1.91
+error=0 cells  mean=1.86
+error=0 cells  mean=1.82
+error=0 cells  mean=1.78

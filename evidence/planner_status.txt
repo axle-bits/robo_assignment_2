@@ -1,2 +1,2 @@
-data: '{"trigger": "vuln_event", "path": ["Commit", "Build", "Scan", "Train", "Validate", "Deploy", "Monitor"], "cost": 19.68, "vertices_touched": ["Build", "Commit", "Scan"], "vertices_touched_count": 3, "vertices_total": 8, "active_overrides": {}}'
+data: '{"trigger": "risk_map_update", "path": ["Commit|Dev", "Commit|Staging", "Build|Staging", "Scan|Staging", "Train|Staging", "Validate|Staging", "Deploy|Staging", "Monitor|Staging", "Monitor|Prod"], "cost": 22.24, "vertices_touched": ["Build|Dev", "Remediate|Scan|Dev", "Remediate|Train|Dev", "Remediate|Validate|Dev", "Scan|Dev", "Train|Dev", "Validate|Dev"], "vertices_touched_count": 7, "vertices_total": 30, "active_overrides": {}}'
 ---
