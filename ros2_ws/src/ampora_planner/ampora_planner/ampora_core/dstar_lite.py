@@ -1,16 +1,15 @@
-"""D* Lite over the AMPORA remediation workflow (Assignment 2, Part B-C).
+"""D* Lite over the AMPORA stage x environment grid (Assignment 2, Part B-C).
 
 This is the textbook D* Lite of Koenig and Likhachev, including the key
 modifier k_m and the priority queue termination test, so replanning after the
 start has advanced stays correct without reinitialising the search.
 
-On the heuristic. D* Lite is normally run with an admissible h(start, s). The
-pipeline stages here have no metric embedding, so there is no distance between
-'Scan' and 'Deploy' that could act as an admissible estimate. h = 0 is the
-honest choice rather than an invented one. That is a legitimate degenerate
-case: with a zero heuristic the algorithm reduces to incremental Dijkstra, and
-it keeps the property the planner is actually being used for, which is that a
-cost change only forces re-expansion of the vertices it actually affects.
+On the heuristic. The grid has a real 2D coordinate (stage, environment), so
+Manhattan distance between two nodes times the cheapest possible per-hop cost
+is a genuine admissible lower bound on the true remaining cost - see
+config.heuristic. It is not claimed to be consistent, since direction costs
+are asymmetric (a rollback costs more than an advance), only admissible,
+which is what D* Lite's correctness proof actually needs.
 
 The edge costs come from the risk map published by the mapping node, so a
 vulnerability observed during the run reshapes the plan on the next update.
@@ -22,32 +21,31 @@ import itertools
 from .config import (
     BASE_EDGES,
     NODES,
+    NODE_TO_CELL,
+    REMEDIATE_NODES,
     REMEDIATE_PENALTY,
     RISK_SCALE,
-    STAGE_IDX,
+    heuristic,
 )
 
 INF = float('inf')
 
 
-def build_cost_graph(stage_risk):
-    """Build the workflow graph with risk weighted edge costs.
-
-    Cost of an edge is the base engineering cost plus a penalty proportional to
-    the probability that the destination stage is a vulnerability hotspot.
+def build_cost_graph(cell_risk):
+    """Build the grid graph with risk weighted edge costs.
 
     Args:
-        stage_risk: sequence of per stage hotspot probabilities, indexed the
-            same way as config.STAGES. Pass None for an unmapped world, in
-            which case every stage takes the uninformative 0.5 prior.
+        cell_risk: (N_STAGES, N_ENV) array of per cell hotspot probabilities,
+            indexed [stage_idx, env_idx]. Pass None for an unmapped world, in
+            which case every cell takes the uninformative 0.5 prior.
     """
-    if stage_risk is None:
-        stage_risk = [0.5] * len(STAGE_IDX)
-
     def penalty(node):
-        if node not in STAGE_IDX:
+        if node in REMEDIATE_NODES:
             return REMEDIATE_PENALTY
-        return RISK_SCALE * float(stage_risk[STAGE_IDX[node]])
+        si, ei = NODE_TO_CELL[node]
+        if cell_risk is None:
+            return RISK_SCALE * 0.5
+        return RISK_SCALE * float(cell_risk[si][ei])
 
     graph = {n: {} for n in NODES}
     for u, v, base in BASE_EDGES:
@@ -65,13 +63,15 @@ def reverse_graph(graph):
 
 
 class DStarLite:
-    """Incremental shortest path search from start to goal with h = 0."""
+    """Incremental shortest path search from start to goal with an
+    admissible Manhattan-distance heuristic (config.heuristic)."""
 
     def __init__(self, graph, start, goal):
         self.graph = graph
         self.preds = reverse_graph(graph)
         self.start = start
         self.goal = goal
+        self._km_anchor = start  # node the current k_m was computed against
 
         self.g = {n: INF for n in graph}
         self.rhs = {n: INF for n in graph}
@@ -81,6 +81,7 @@ class DStarLite:
         self.queue = []
         self.queue_keys = {}
         self._counter = itertools.count()
+        self.pops = 0  # instrumentation: total heap pops, for the h=0 vs h!=0 comparison
 
         self._insert(goal)
 
@@ -92,8 +93,7 @@ class DStarLite:
 
     def calc_key(self, u):
         m = min(self.g[u], self.rhs[u])
-        # h(start, u) is identically zero, so it drops out of the first term.
-        return (m + self.k_m, m)
+        return (m + heuristic(self.start, u) + self.k_m, m)
 
     def _insert(self, u):
         key = self.calc_key(u)
@@ -147,6 +147,7 @@ class DStarLite:
                 break
 
             iterations += 1
+            self.pops += 1
             heapq.heappop(self.queue)
             k_new = self.calc_key(u)
 
@@ -182,12 +183,12 @@ class DStarLite:
     def set_start(self, new_start):
         """Advance the start vertex as the pipeline executes.
 
-        The key modifier absorbs the cost already travelled, which is the whole
-        reason D* Lite can keep its search tree across moves instead of
-        restarting like plain LPA*. With h = 0 the increment is zero, but the
-        hook is kept so the node stays correct if a heuristic is ever added.
+        The key modifier absorbs the heuristic drift between the old and new
+        start, which is the whole reason D* Lite can keep its search tree
+        across moves instead of restarting like plain LPA*.
         """
-        self.k_m += 0.0
+        self.k_m += heuristic(self._km_anchor, new_start)
+        self._km_anchor = new_start
         self.start = new_start
 
     def extract_path(self, start=None, max_length=64):

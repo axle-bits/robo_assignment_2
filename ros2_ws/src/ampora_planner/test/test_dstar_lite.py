@@ -1,24 +1,20 @@
-"""Correctness tests for the D* Lite planner.
-
-The reference is a plain Dijkstra implemented locally rather than pulled from
-networkx. That keeps the test suite runnable on a lab image with nothing
-installed beyond numpy, and it removes any chance of the two implementations
-sharing a bug through a shared library.
-"""
+"""Correctness tests for the D* Lite planner over the stage x environment grid."""
 
 import heapq
 
 import numpy as np
 import pytest
 
-from ampora_planner.ampora_core.config import GOAL_NODE, NODES, N_STAGES, START_NODE
+from ampora_planner.ampora_core.config import (
+    GOAL_NODE, MIN_EDGE_COST, NODES, N_ENV, N_STAGES, REMEDIATE_NODES,
+    START_NODE, node_name, remediate_name,
+)
 from ampora_planner.ampora_core.dstar_lite import DStarLite, build_cost_graph
 
 INF = float('inf')
 
 
 def dijkstra(graph, start, goal):
-    """Reference shortest path cost."""
     dist = {n: INF for n in graph}
     dist[start] = 0.0
     queue = [(0.0, start)]
@@ -67,55 +63,56 @@ def test_path_cost_equals_sum_of_traversed_edges():
 
 
 def test_cost_spike_diverts_onto_remediate_branch():
+    scan_dev = node_name('Scan', 'Dev')
+    train_dev = node_name('Train', 'Dev')
     planner, _ = solved(build_cost_graph(None))
-    assert 'Remediate' not in planner.extract_path()
+    assert remediate_name('Scan', 'Dev') not in planner.extract_path()
 
-    planner.update_edge_cost('Scan', 'Train', 9.0)
+    planner.update_edge_cost(scan_dev, train_dev, 9.0)
     planner.compute_shortest_path()
 
-    assert 'Remediate' in planner.extract_path()
+    assert remediate_name('Scan', 'Dev') in planner.extract_path()
     assert planner.path_cost() == pytest.approx(dijkstra(planner.graph, START_NODE, GOAL_NODE))
 
 
 def test_incremental_replan_touches_fewer_vertices_than_scratch():
-    """The locality property that makes D* Lite worth using over Dijkstra."""
+    scan_dev, train_dev = node_name('Scan', 'Dev'), node_name('Train', 'Dev')
     planner, _ = solved(build_cost_graph(None))
-    planner.update_edge_cost('Scan', 'Train', 9.0)
+    planner.update_edge_cost(scan_dev, train_dev, 9.0)
     incremental = planner.compute_shortest_path()
 
     scratch_graph = build_cost_graph(None)
-    scratch_graph['Scan']['Train'] = 9.0
+    scratch_graph[scan_dev][train_dev] = 9.0
     _, from_scratch = solved(scratch_graph)
 
     assert len(incremental) < len(from_scratch)
-    assert len(from_scratch) == len(NODES)
 
 
 def test_agrees_with_dijkstra_across_random_risk_maps():
-    """Randomised agreement, including after an incremental cost change."""
     rng = np.random.RandomState(0)
+    scan_dev, train_dev = node_name('Scan', 'Dev'), node_name('Train', 'Dev')
     for _ in range(200):
-        graph = build_cost_graph(rng.rand(N_STAGES))
+        graph = build_cost_graph(rng.rand(N_STAGES, N_ENV))
         planner, _ = solved(graph)
         assert planner.path_cost() == pytest.approx(dijkstra(graph, START_NODE, GOAL_NODE))
 
-        planner.update_edge_cost('Scan', 'Train', float(rng.uniform(0.5, 15.0)))
+        planner.update_edge_cost(scan_dev, train_dev, float(rng.uniform(0.5, 15.0)))
         planner.compute_shortest_path()
         assert planner.path_cost() == pytest.approx(
             dijkstra(planner.graph, START_NODE, GOAL_NODE))
 
 
 def test_repeated_replans_do_not_drift():
-    """Applying and clearing the same override must return the original cost."""
+    scan_dev, train_dev = node_name('Scan', 'Dev'), node_name('Train', 'Dev')
     graph = build_cost_graph(None)
     planner, _ = solved(graph)
     original = planner.path_cost()
-    base_cost = graph['Scan']['Train']
+    base_cost = graph[scan_dev][train_dev]
 
     for _ in range(10):
-        planner.update_edge_cost('Scan', 'Train', 9.0)
+        planner.update_edge_cost(scan_dev, train_dev, 9.0)
         planner.compute_shortest_path()
-        planner.update_edge_cost('Scan', 'Train', base_cost)
+        planner.update_edge_cost(scan_dev, train_dev, base_cost)
         planner.compute_shortest_path()
 
     assert planner.path_cost() == pytest.approx(original)
@@ -124,11 +121,32 @@ def test_repeated_replans_do_not_drift():
 def test_unknown_edge_raises():
     planner, _ = solved(build_cost_graph(None))
     with pytest.raises(KeyError):
-        planner.update_edge_cost('Commit', 'Monitor', 1.0)
+        planner.update_edge_cost('Commit|Dev', 'Monitor|Prod', 1.0)
 
 
 def test_risk_map_raises_cost_monotonically():
-    """A riskier map must never produce a cheaper plan."""
-    low, _ = solved(build_cost_graph([0.1] * N_STAGES))
-    high, _ = solved(build_cost_graph([0.9] * N_STAGES))
+    low, _ = solved(build_cost_graph(np.full((N_STAGES, N_ENV), 0.1)))
+    high, _ = solved(build_cost_graph(np.full((N_STAGES, N_ENV), 0.9)))
     assert high.path_cost() > low.path_cost()
+
+
+def test_heuristic_reduces_pops_versus_zero_heuristic():
+    """The new heuristic must do strictly less work than h=0 on the same
+    initial solve. h=0 is simulated by monkeypatching heuristic to return 0."""
+    import ampora_planner.ampora_core.dstar_lite as dstar_lite_module
+
+    graph_a = build_cost_graph(None)
+    planner_with_h, _ = solved(graph_a)
+    pops_with_h = planner_with_h.pops
+
+    original_heuristic = dstar_lite_module.heuristic
+    dstar_lite_module.heuristic = lambda a, b: 0.0
+    try:
+        graph_b = build_cost_graph(None)
+        planner_zero_h, _ = solved(graph_b)
+        pops_zero_h = planner_zero_h.pops
+    finally:
+        dstar_lite_module.heuristic = original_heuristic
+
+    assert pops_with_h < pops_zero_h
+    assert planner_with_h.path_cost() == pytest.approx(planner_zero_h.path_cost())
