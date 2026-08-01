@@ -31,8 +31,8 @@ class VulnEventPublisher(Node):
         super().__init__('vuln_event_publisher')
 
         self.declare_parameter('period', 8.0)
-        self.declare_parameter('edge_from', 'Scan')
-        self.declare_parameter('edge_to', 'Train')
+        self.declare_parameter('edge_from', 'Scan|Dev')
+        self.declare_parameter('edge_to', 'Train|Dev')
         self.declare_parameter('spike_cost', 9.0)
         self.declare_parameter('cve_id', 'CVE-2026-1337')
 

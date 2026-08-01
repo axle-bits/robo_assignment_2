@@ -15,7 +15,7 @@ from geometry_msgs.msg import PoseStamped
 from rclpy.node import Node
 from std_msgs.msg import Float32
 
-from ..ampora_core.config import MAP_FRAME, POSTURE_BINS, STAGES
+from ..ampora_core.config import ENVIRONMENTS, MAP_FRAME, STAGES
 from ..ampora_core.simulator import PipelineSimulator
 
 
@@ -57,18 +57,15 @@ class ScannerPublisher(Node):
         pose.header.stamp = self.get_clock().now().to_msg()
         pose.header.frame_id = MAP_FRAME
         pose.pose.position.x = float(state['stage'])
-        pose.pose.position.y = float(state['posture_bin'])
-        pose.pose.position.z = float(state['posture'])  # raw 0-10 score
+        pose.pose.position.y = float(state['env'])
+        pose.pose.position.z = float(state['posture'])  # latent scalar, kept for diagnostics
         pose.pose.orientation.w = 1.0
         self.truth_pub.publish(pose)
 
         self.get_logger().info(
             'tick {:>3}  true=({}, {})  posture={:.2f}  scan z={:.3f}'.format(
-                state['tick'],
-                STAGES[state['stage']],
-                POSTURE_BINS[state['posture_bin']],
-                state['posture'],
-                z))
+                state['tick'], STAGES[state['stage']], ENVIRONMENTS[state['env']],
+                state['posture'], z))
 
 
 def main(args=None):

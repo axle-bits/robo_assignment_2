@@ -24,15 +24,7 @@ from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
 from std_msgs.msg import String
 
-from ..ampora_core.config import (
-    GOAL_NODE,
-    MAP_FRAME,
-    NODE_LAYOUT,
-    NODES,
-    N_STAGES,
-    POSTURE_CONTEXT,
-    START_NODE,
-)
+from ..ampora_core.config import GOAL_NODE, MAP_FRAME, NODE_LAYOUT, NODES, N_ENV, N_STAGES, START_NODE
 from ..ampora_core.dstar_lite import DStarLite, build_cost_graph
 
 LATCHED = QoSProfile(
@@ -50,7 +42,7 @@ class DStarPlannerNode(Node):
 
         # Overrides keyed by (from, to). Populated by CVE events.
         self.overrides = {}
-        self.stage_risk = None
+        self.cell_risk = None
         self.last_good_path = []
 
         # Start from the uninformative prior so the node is useful even if the
@@ -72,15 +64,18 @@ class DStarPlannerNode(Node):
 
     def on_map(self, msg):
         """Fold a new risk map in as a set of edge cost changes."""
-        if msg.info.width != N_STAGES:
+        if msg.info.width != N_STAGES or msg.info.height != N_ENV:
             self.get_logger().warn(
-                'risk map width {} does not match {} stages, ignoring'.format(
-                    msg.info.width, N_STAGES))
+                'risk map {}x{} does not match {}x{} grid, ignoring'.format(
+                    msg.info.width, msg.info.height, N_STAGES, N_ENV))
             return
 
-        # Row POSTURE_CONTEXT of the grid is the planning time risk context.
-        row = POSTURE_CONTEXT * msg.info.width
-        self.stage_risk = [max(0, msg.data[row + s]) / 100.0 for s in range(N_STAGES)]
+        # Row-major, x (stage) fastest, matching grid_mapper's publish_map.
+        grid = [
+            [max(0, msg.data[ei * N_STAGES + si]) / 100.0 for ei in range(N_ENV)]
+            for si in range(N_STAGES)
+        ]
+        self.cell_risk = grid
 
         touched = self.apply_costs()
         if touched is not None:
@@ -122,7 +117,7 @@ class DStarPlannerNode(Node):
         Only edges whose cost actually moved are handed to the planner, so the
         vertices touched count reflects genuine incremental work.
         """
-        target = build_cost_graph(self.stage_risk)
+        target = build_cost_graph(self.cell_risk)
         for (u, v), cost in self.overrides.items():
             if u in target and v in target[u]:
                 target[u][v] = cost

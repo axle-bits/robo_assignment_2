@@ -21,7 +21,7 @@ from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
 from std_msgs.msg import Float32
 
-from ..ampora_core.config import MAP_FRAME, N_POSTURE, N_STAGES, POSTURE_BINS, STAGES
+from ..ampora_core.config import ENVIRONMENTS, MAP_FRAME, N_ENV, N_STAGES, STAGES
 from ..ampora_core.mapping import RiskGridMapper
 
 LATCHED = QoSProfile(
@@ -47,29 +47,28 @@ class GridMapperNode(Node):
         # Publish the uniform prior straight away so subscribers always have a
         # valid map, even before the first scan lands.
         self.publish_map()
-        self.get_logger().info('grid_mapper up: {}x{} log-odds risk grid'.format(N_STAGES, N_POSTURE))
+        self.get_logger().info('grid_mapper up: {}x{} log-odds risk grid'.format(N_STAGES, N_ENV))
 
     def on_scan(self, msg):
         self.latest_scan = float(msg.data)
 
     def on_pose(self, msg):
         if self.latest_scan is None:
-            # Pose arrived before any scan. Nothing to fold in yet.
             return
 
         stage = int(round(msg.pose.position.x))
-        posture = int(round(msg.pose.position.y))
-        if not (0 <= stage < N_STAGES and 0 <= posture < N_POSTURE):
-            self.get_logger().warn('pose ({}, {}) outside the grid, ignoring'.format(stage, posture))
+        env = int(round(msg.pose.position.y))
+        if not (0 <= stage < N_STAGES and 0 <= env < N_ENV):
+            self.get_logger().warn('pose ({}, {}) outside the grid, ignoring'.format(stage, env))
             return
 
-        self.mapper.update(stage, posture, self.latest_scan)
+        self.mapper.update(stage, env, self.latest_scan)
         self.publish_map()
 
-        probability = self.mapper.as_probability()[stage, posture]
+        probability = self.mapper.as_probability()[stage, env]
         self.get_logger().info(
             'mapped ({}, {})  z={:.3f}  P(hotspot)={:.3f}'.format(
-                STAGES[stage], POSTURE_BINS[posture], self.latest_scan, probability))
+                STAGES[stage], ENVIRONMENTS[env], self.latest_scan, probability))
 
     def publish_map(self):
         probability = self.mapper.as_probability()
@@ -79,20 +78,16 @@ class GridMapperNode(Node):
         grid.header.frame_id = MAP_FRAME
         grid.info.resolution = 1.0
         grid.info.width = N_STAGES
-        grid.info.height = N_POSTURE
-        # Offset by half a cell so cell centres land on integer coordinates,
-        # which is what the planner path uses for its waypoints.
+        grid.info.height = N_ENV
         grid.info.origin.position.x = -0.5
         grid.info.origin.position.y = -0.5
         grid.info.origin.orientation.w = 1.0
 
-        # OccupancyGrid data is row major with x fastest, so the index is
-        # posture * width + stage.
-        data = [0] * (N_STAGES * N_POSTURE)
+        data = [0] * (N_STAGES * N_ENV)
         for stage in range(N_STAGES):
-            for posture in range(N_POSTURE):
-                value = int(round(float(probability[stage, posture]) * 100.0))
-                data[posture * N_STAGES + stage] = max(0, min(100, value))
+            for env in range(N_ENV):
+                value = int(round(float(probability[stage, env]) * 100.0))
+                data[env * N_STAGES + stage] = max(0, min(100, value))
         grid.data = data
 
         self.map_pub.publish(grid)

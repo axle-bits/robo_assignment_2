@@ -23,11 +23,7 @@ from std_msgs.msg import String
 from visualization_msgs.msg import Marker, MarkerArray
 
 from ..ampora_core.config import (
-    MAP_FRAME,
-    NODE_LAYOUT,
-    POSTURE_BINS,
-    REMEDIATE,
-    STAGES,
+    ENVIRONMENTS, MAP_FRAME, NODE_LAYOUT, REMEDIATE_NODES, STAGES,
 )
 
 LATCHED = QoSProfile(
@@ -114,15 +110,16 @@ class SceneLabelsNode(Node):
         for i, name in enumerate(STAGES):
             markers.markers.append(self._text(ID_STAGE + i, name, i, -1.05))
 
-        # Posture bins down the left, one per grid row.
-        for j, name in enumerate(POSTURE_BINS):
+        # Environment tiers down the left, one per grid row.
+        for j, name in enumerate(ENVIRONMENTS):
             markers.markers.append(
                 self._text(ID_POSTURE + j, name, -1.30, j, scale=0.24))
 
-        # The Remediate branch node, drawn where the path detours to it.
-        rx, ry = NODE_LAYOUT[REMEDIATE]
-        markers.markers.append(
-            self._text(ID_REMEDIATE, REMEDIATE, rx, ry - 0.40, scale=0.24, colour=AMBER))
+        # Every Remediate cell, drawn where the path can detour to it.
+        for i, r in enumerate(REMEDIATE_NODES):
+            rx, ry = NODE_LAYOUT[r]
+            markers.markers.append(
+                self._text(ID_REMEDIATE + i, r, rx, ry - 0.25, scale=0.20, colour=AMBER))
 
         markers.markers.append(self._text(
             ID_TITLE,
@@ -205,9 +202,7 @@ class SceneLabelsNode(Node):
         touched = self.status.get('vertices_touched_count')
         total = self.status.get('vertices_total')
 
-        # Only the branch choice matters here; the rest of the route is already
-        # obvious from the drawn line.
-        route = 'via-Remediate' if REMEDIATE in self.status.get('path', []) else 'direct-fast-path'
+        route = 'via-Remediate' if any(r in self.status.get('path', []) for r in REMEDIATE_NODES) else 'direct-fast-path'
 
         overrides = self.status.get('active_overrides') or {}
         cve = ','.join(overrides) if overrides else 'none'

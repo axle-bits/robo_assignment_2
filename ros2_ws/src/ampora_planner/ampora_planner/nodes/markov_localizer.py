@@ -14,7 +14,7 @@ from geometry_msgs.msg import PoseStamped
 from rclpy.node import Node
 from std_msgs.msg import Float32, Float32MultiArray, MultiArrayDimension
 
-from ..ampora_core.config import MAP_FRAME, N_POSTURE, N_STAGES, POSTURE_BINS, STAGES
+from ..ampora_core.config import ENVIRONMENTS, MAP_FRAME, N_ENV, N_STAGES, STAGES
 from ..ampora_core.localization import MarkovLocalizer
 
 
@@ -34,14 +34,14 @@ class MarkovLocalizerNode(Node):
         self.create_subscription(PoseStamped, '/ampora/ground_truth', self.on_truth, 10)
 
         self.get_logger().info(
-            'markov_localizer up: {}x{} belief grid, uniform prior'.format(N_STAGES, N_POSTURE))
+            'markov_localizer up: {}x{} belief grid, uniform prior'.format(N_STAGES, N_ENV))
 
     def on_truth(self, msg):
         self.truth = (int(round(msg.pose.position.x)), int(round(msg.pose.position.y)))
 
     def on_scan(self, msg):
         belief = self.localizer.step(float(msg.data))
-        stage, posture = self.localizer.estimate()
+        stage, env = self.localizer.estimate()
 
         self.belief_pub.publish(self._belief_msg(belief))
 
@@ -49,29 +49,29 @@ class MarkovLocalizerNode(Node):
         pose.header.stamp = self.get_clock().now().to_msg()
         pose.header.frame_id = MAP_FRAME
         pose.pose.position.x = float(stage)
-        pose.pose.position.y = float(posture)
+        pose.pose.position.y = float(env)
         pose.pose.orientation.w = 1.0
         self.pose_pub.publish(pose)
 
         if self.truth is None:
             self.get_logger().info(
                 'estimate=({}, {})  confidence={:.3f}'.format(
-                    STAGES[stage], POSTURE_BINS[posture], self.localizer.max_probability()))
+                    STAGES[stage], ENVIRONMENTS[env], self.localizer.max_probability()))
             return
 
-        error = abs(stage - self.truth[0]) + abs(posture - self.truth[1])
+        error = abs(stage - self.truth[0]) + abs(env - self.truth[1])
         self.errors.append(error)
         self.get_logger().info(
             'estimate=({}, {})  confidence={:.3f}  error={} cells  mean={:.2f}'.format(
-                STAGES[stage], POSTURE_BINS[posture],
+                STAGES[stage], ENVIRONMENTS[env],
                 self.localizer.max_probability(), error, float(np.mean(self.errors))))
 
     @staticmethod
     def _belief_msg(belief):
         msg = Float32MultiArray()
-        stage_dim = MultiArrayDimension(label='stage', size=N_STAGES, stride=N_STAGES * N_POSTURE)
-        posture_dim = MultiArrayDimension(label='posture', size=N_POSTURE, stride=N_POSTURE)
-        msg.layout.dim = [stage_dim, posture_dim]
+        stage_dim = MultiArrayDimension(label='stage', size=N_STAGES, stride=N_STAGES * N_ENV)
+        env_dim = MultiArrayDimension(label='env', size=N_ENV, stride=N_ENV)
+        msg.layout.dim = [stage_dim, env_dim]
         msg.data = [float(v) for v in belief.flatten()]
         return msg
 
