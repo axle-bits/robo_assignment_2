@@ -4,10 +4,10 @@
     out  /ampora/scene_labels    visualization_msgs/MarkerArray
 
 Without this node the RViz scene is a grid of coloured cells, a line and two
-arrows, with nothing to say what any axis means. This node turns the state
-space into readable text: stage names along the bottom, posture bins down the
-left, the Remediate branch marked in place, and a live readout of the current
-plan cost and how many vertices the last replan touched.
+spheres, with nothing to say what any axis means. This node turns the state
+space into readable text: stage names along the bottom, environment tiers down
+the left, the Remediate branch marked in place, and a live readout of the
+current plan cost and how many vertices the last replan touched.
 
 All visualization concerns live here. The estimation and planning nodes publish
 data only, and none of them depend on this node running.
@@ -34,14 +34,20 @@ LATCHED = QoSProfile(
 )
 
 # Marker id ranges, kept apart so updating one group never clobbers another.
-ID_STAGE = 0
-ID_POSTURE = 100
-ID_REMEDIATE = 200
-ID_TITLE = 201
-ID_STATUS = 202
+# Each group that is emitted as a loop gets a reserved block of 100 ids, which
+# is comfortably more than the 7 stages / 3 environments / 9 Remediate nodes
+# the grid actually has. The singleton markers live in their own blocks above
+# every loop range: with 9 Remediate nodes the loop occupies 200-208, so the
+# title and status markers must not sit at 201/202 or the loop's later
+# iterations get silently overwritten by them.
+ID_STAGE = 0            # + 0..6   (7 stages)
+ID_ENVIRONMENT = 100    # + 0..2   (3 environment tiers)
+ID_REMEDIATE = 200      # + 0..8   (9 Remediate nodes)
 ID_TRUTH = 300
 ID_ESTIMATE = 301
 ID_ERROR_LINE = 302
+ID_TITLE = 400
+ID_STATUS = 401
 
 WHITE = (0.95, 0.95, 0.95)
 AMBER = (1.0, 0.75, 0.1)
@@ -113,7 +119,7 @@ class SceneLabelsNode(Node):
         # Environment tiers down the left, one per grid row.
         for j, name in enumerate(ENVIRONMENTS):
             markers.markers.append(
-                self._text(ID_POSTURE + j, name, -1.30, j, scale=0.24))
+                self._text(ID_ENVIRONMENT + j, name, -1.30, j, scale=0.24))
 
         # Every Remediate cell, drawn where the path can detour to it.
         for i, r in enumerate(REMEDIATE_NODES):
@@ -137,7 +143,7 @@ class SceneLabelsNode(Node):
         """True and estimated cell, drawn as spheres joined by an error line.
 
         Deliberately not arrows. The filter estimates a discrete (stage,
-        posture) cell and has no heading to report, so an arrow would be
+        environment) cell and has no heading to report, so an arrow would be
         drawing a direction that does not exist. The gap between the two
         spheres is the localization error, and the line makes it legible.
         """

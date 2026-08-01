@@ -1,7 +1,7 @@
 """Markov localization node (Assignment 2, Part B-A).
 
     in   /ampora/scanner       std_msgs/Float32
-    out  /ampora/belief        std_msgs/Float32MultiArray   full 7x5 posterior
+    out  /ampora/belief        std_msgs/Float32MultiArray   full 7x3 posterior
     out  /ampora/pose_estimate geometry_msgs/PoseStamped    MAP cell
 
 Also subscribes to /ampora/ground_truth purely to log the Manhattan error per
