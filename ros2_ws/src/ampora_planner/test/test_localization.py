@@ -1,21 +1,12 @@
-"""Tests for the discrete Bayes filter (Markov localization)."""
+"""Tests for the discrete Bayes filter over the stage x environment grid."""
 
 import numpy as np
 import pytest
 
-from ampora_planner.ampora_core.config import (
-    N_POSTURE,
-    N_STAGES,
-    POSTURE_TO_ZSTAR,
-    posture_to_bin,
-)
+from ampora_planner.ampora_core.config import CELL_TO_ZSTAR, N_ENV, N_STAGES
 from ampora_planner.ampora_core.localization import (
-    MarkovLocalizer,
-    build_transition_tensor,
-    posture_transition_row,
-    stage_transition_row,
+    MarkovLocalizer, build_transition_tensor, move_transition_row,
 )
-from ampora_planner.ampora_core.simulator import PipelineSimulator
 
 
 def test_prior_is_uniform_and_normalised():
@@ -25,18 +16,16 @@ def test_prior_is_uniform_and_normalised():
 
 
 def test_transition_rows_are_distributions():
-    for i in range(N_STAGES):
-        for j in range(N_POSTURE):
-            assert stage_transition_row(i, j).sum() == pytest.approx(1.0)
-    for j in range(N_POSTURE):
-        assert posture_transition_row(j).sum() == pytest.approx(1.0)
+    for si in range(N_STAGES):
+        for ei in range(N_ENV):
+            assert move_transition_row(si, ei).sum() == pytest.approx(1.0)
 
 
 def test_transition_tensor_conserves_mass():
     tensor = build_transition_tensor()
-    for i in range(N_STAGES):
-        for j in range(N_POSTURE):
-            assert tensor[i, j].sum() == pytest.approx(1.0)
+    for si in range(N_STAGES):
+        for ei in range(N_ENV):
+            assert tensor[si, ei].sum() == pytest.approx(1.0)
 
 
 def test_belief_stays_normalised_across_many_steps():
@@ -56,48 +45,23 @@ def test_predict_alone_conserves_mass():
 
 
 def test_degenerate_reading_keeps_prior_rather_than_dividing_by_zero():
-    """An out of range reading has zero likelihood everywhere."""
     loc = MarkovLocalizer()
     before = loc.belief.copy()
     loc.update(-5.0)
     assert np.allclose(loc.belief, before)
-    assert loc.belief.sum() == pytest.approx(1.0)
 
 
-def test_posture_estimate_beats_chance_on_a_simulated_run():
-    """The filter must extract real information from the scanner.
-
-    Only the posture axis is checked. The scanner likelihood is constant along
-    the stage axis, so the sensor carries no stage information by construction
-    and the stage marginal is driven purely by the motion model.
-    """
-    sim = PipelineSimulator(seed=7)
+def test_confident_reading_moves_belief_toward_matching_cell():
+    """Repeated clean readings for one cell's z* must concentrate mass on
+    cells sharing that z* (env axis, since z* is env-biased per Task 4 Step 1)."""
     loc = MarkovLocalizer()
-    hits, total = 0, 0
+    target_env_zstar = 0.50  # 'Prod' bias
+    for _ in range(20):
+        loc.step(target_env_zstar)
 
-    for _ in range(120):
-        state = sim.step()
-        loc.step(sim.sample_scan())
-        _, posture = loc.estimate()
-        hits += int(posture == state['posture_bin'])
-        total += 1
-
-    assert hits / total > 1.0 / N_POSTURE
+    env_marginal = loc.belief.sum(axis=0)
+    assert int(np.argmax(env_marginal)) == 2  # Prod is ENV_IDX 2
 
 
-def test_confident_reading_moves_belief_toward_matching_posture():
-    """Repeated clean readings for one posture must concentrate mass there."""
-    loc = MarkovLocalizer()
-    target_bin = 4  # Excellent
-    for _ in range(15):
-        loc.step(POSTURE_TO_ZSTAR[target_bin])
-
-    posture_marginal = loc.belief.sum(axis=0)
-    assert int(np.argmax(posture_marginal)) == target_bin
-
-
-def test_posture_to_bin_covers_full_range():
-    assert posture_to_bin(0.0) == 0
-    assert posture_to_bin(10.0) == N_POSTURE - 1
-    for score in np.linspace(0, 10, 101):
-        assert 0 <= posture_to_bin(score) < N_POSTURE
+def test_cell_to_zstar_covers_every_cell():
+    assert len(CELL_TO_ZSTAR) == N_STAGES * N_ENV

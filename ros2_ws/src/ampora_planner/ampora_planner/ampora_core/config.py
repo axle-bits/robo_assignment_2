@@ -168,6 +168,16 @@ for e in ENVIRONMENTS:
     for s in REMEDIATION_STAGES:
         NODE_LAYOUT[remediate_name(s, e)] = (float(STAGE_IDX[s]), float(ENV_IDX[e]) - 0.5)
 
+# Latent posture baseline per cell: environments closer to Prod are treated
+# as inherently higher-scrutiny (worse expected reading baseline) since a
+# vulnerability there matters more - posture is no longer a spatial axis,
+# but still needs to drive the scanner's expected reading per cell.
+CELL_TO_ZSTAR = {}
+for e in ENVIRONMENTS:
+    env_bias = {'Dev': 0.20, 'Staging': 0.35, 'Prod': 0.50}[e]
+    for s in STAGES:
+        CELL_TO_ZSTAR[(STAGE_IDX[s], ENV_IDX[e])] = env_bias
+
 # Frame all published geometry lives in. Nothing here needs a real TF tree;
 # a single static transform in the launch file is enough for RViz.
 MAP_FRAME = 'map'
