@@ -3,7 +3,7 @@
 AMPORA treats a CI/CD + MLOps pipeline as the environment a mobile robot
 navigates. The mapping used throughout Assignment 1 and Assignment 2:
 
-    robot pose (x, y, theta)  ->  (pipeline stage, security posture, strategy)
+    robot pose (x, y, theta)  ->  (pipeline stage, environment tier, strategy)
     range sensor reading      ->  security scanner probe score z in [0, 1]
     occupancy grid            ->  per-cell probability of a vulnerability hotspot
     obstacle appearing        ->  a CVE firing and spiking an edge cost
@@ -14,8 +14,6 @@ rclpy, so the algorithms can be unit tested on any machine, with or without a
 ROS2 installation.
 """
 
-import numpy as np
-
 # --------------------------------------------------------------------------
 # State space
 # --------------------------------------------------------------------------
@@ -23,22 +21,15 @@ import numpy as np
 STAGES = ['Commit', 'Build', 'Scan', 'Train', 'Validate', 'Deploy', 'Monitor']
 N_STAGES = len(STAGES)
 
-POSTURE_BINS = ['Critical', 'Poor', 'Moderate', 'Good', 'Excellent']
-N_POSTURE = len(POSTURE_BINS)
-
-# Posture score runs 0-10 and is discretised into the bins above.
-POSTURE_EDGES = np.linspace(0, 10, N_POSTURE + 1)
-
 STAGE_IDX = {name: i for i, name in enumerate(STAGES)}
 
-
-def posture_to_bin(score):
-    """Map a continuous posture score in [0, 10] onto a posture bin index."""
-    return int(np.clip(np.digitize(score, POSTURE_EDGES[1:-1]), 0, N_POSTURE - 1))
-
-
-# Expected scanner reading per posture bin. A worse posture means the scanner
-# is expected to come back with a higher (more alarming) score.
+# Expected scanner reading per security-posture level. Security posture is no
+# longer a spatial axis of the grid (the second axis is the environment tier -
+# see below), so this table no longer indexes any belief state. It is kept as
+# the calibration curve the beam sensor model is characterised against: a
+# worse posture means the scanner is expected to come back with a higher (more
+# alarming) score, and test_sensor_model asserts the likelihood peaks at the
+# matching level.
 POSTURE_TO_ZSTAR = {0: 0.85, 1: 0.60, 2: 0.40, 3: 0.20, 4: 0.05}
 
 # --------------------------------------------------------------------------
@@ -65,7 +56,14 @@ ENVIRONMENTS = ['Dev', 'Staging', 'Prod']
 N_ENV = len(ENVIRONMENTS)
 ENV_IDX = {name: i for i, name in enumerate(ENVIRONMENTS)}
 
+# Remediation is a FORWARD bypass (core -> remediate -> next stage), so every
+# remediation stage must have a next stage to bypass into. The last stage can
+# never appear here - _build_base_edges below indexes STAGES[si + 1] for these
+# stages with no bounds guard, and the assert makes that requirement explicit
+# rather than leaving it as an IndexError waiting to happen.
 REMEDIATION_STAGES = ['Scan', 'Train', 'Validate']
+assert STAGES[-1] not in REMEDIATION_STAGES, (
+    'the last stage has no next stage to bypass into')
 
 
 def node_name(stage, env):
