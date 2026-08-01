@@ -1,6 +1,7 @@
 # Local working notes, not part of the submission
 *.local.md
 ROS2_BITS_VirtualLabs_Setup.md
+docs/superpowers/
 
 # ROS2 / colcon build artefacts
 ros2_ws/build/
