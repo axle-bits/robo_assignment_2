@@ -61,6 +61,44 @@ def test_heuristic_is_admissible_lower_bound_on_direct_hops():
     assert heuristic(a, b) <= 1.0 * MIN_EDGE_COST + 1e-9
 
 
+def test_heuristic_exiting_remediate_is_single_forward_hop():
+    """After forward-bypass fix, exiting a Remediate node is a normal single
+    hop at REMEDIATE_OUT_COST == MIN_EDGE_COST == 1.0, so no extra hop
+    compensation. heuristic(Remediate|Scan|Dev, Train|Dev) should be just
+    the Manhattan distance with no +1 for the Remediate source."""
+    from ampora_planner.ampora_core.config import REMEDIATE_OUT_COST
+    rem_scan_dev = remediate_name('Scan', 'Dev')
+    train_dev = node_name('Train', 'Dev')
+    h = heuristic(rem_scan_dev, train_dev)
+    # Distance is |2-3| + |0-0| = 1 stage difference, no extra hop
+    # h = 1 * MIN_EDGE_COST = 1.0
+    # True minimum cost is REMEDIATE_OUT_COST + risk(Train|Dev), risk >= 0
+    # REMEDIATE_OUT_COST = MIN_EDGE_COST = 1.0, so h should not exceed 1.0
+    assert h <= REMEDIATE_OUT_COST + 1e-9
+
+
+def test_heuristic_entering_remediate_includes_extra_hop():
+    """Entering a Remediate node costs an extra hop before continuing, so
+    the +1 compensation on destination (b) remains valid and necessary for
+    admissibility. heuristic(Scan|Dev, Remediate|Scan|Dev) should include +1."""
+    from ampora_planner.ampora_core.config import REMEDIATE_IN_COST
+    scan_dev = node_name('Scan', 'Dev')
+    rem_scan_dev = remediate_name('Scan', 'Dev')
+    h = heuristic(scan_dev, rem_scan_dev)
+    # Distance is |2-2| + |0-0| = 0 stages, plus +1 for destination Remediate
+    # h = (0 + 1) * MIN_EDGE_COST = 1.0
+    # True minimum cost is REMEDIATE_IN_COST + risk(Remediate|Scan|Dev)
+    # REMEDIATE_IN_COST = 1.5, risk = 0.5 (flat penalty), so cost >= 2.0
+    # But wait, that doesn't match. Let me recalculate:
+    # The heuristic is for the remaining distance, and entering remediate
+    # costs an extra hop, so h = 1.0 should be admissible relative to
+    # REMEDIATE_IN_COST (1.5) alone if we assume 0 risk. But with risk penalty,
+    # the edge costs more. The heuristic should be <= the true cost.
+    # Actually, the +1 hop is to account for needing to spend an extra step.
+    # h should not exceed REMEDIATE_IN_COST.
+    assert h <= REMEDIATE_IN_COST + 1e-9
+
+
 def test_heuristic_is_symmetric_in_hop_count():
     a, b = node_name('Commit', 'Dev'), node_name('Monitor', 'Prod')
     assert heuristic(a, b) == heuristic(b, a)

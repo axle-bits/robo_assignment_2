@@ -141,8 +141,11 @@ REMEDIATE_PENALTY = 0.5
 def heuristic(a, b):
     """Admissible Manhattan-distance estimate between any two grid nodes.
 
-    Uses each node's (stage, env) cell plus one mandatory hop for a
-    Remediate node (it must climb back out before any further progress).
+    Compensates for entering a Remediate node (b), which costs an extra hop
+    to the remediate cell before continuing toward b. Exiting a Remediate node
+    (a) is now a normal forward hop at MIN_EDGE_COST, so no extra compensation
+    is needed. Thus the compensation is asymmetric: +1 hop only for destination.
+
     Not claimed to be consistent (direction costs are asymmetric), only
     admissible, which is what D* Lite's correctness actually needs.
     """
@@ -150,8 +153,6 @@ def heuristic(a, b):
         return 0.0
     (sa, ea), (sb, eb) = NODE_TO_CELL[a], NODE_TO_CELL[b]
     dist = abs(sa - sb) + abs(ea - eb)
-    if a in REMEDIATE_NODES:
-        dist += 1
     if b in REMEDIATE_NODES:
         dist += 1
     return dist * MIN_EDGE_COST
