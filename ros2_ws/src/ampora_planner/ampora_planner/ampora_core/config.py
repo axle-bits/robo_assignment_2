@@ -54,53 +54,114 @@ BEAM_PARAMS = {
 }
 
 # --------------------------------------------------------------------------
-# Remediation workflow graph
+# 2D grid: pipeline stage (columns) x deployment environment tier (rows),
+# plus a Remediation cell attached to each (stage, env) pair at the stages
+# where a patch-and-retry detour makes sense.
 # --------------------------------------------------------------------------
-#
-# Nodes are the pipeline stages plus one branch node, 'Remediate', standing
-# for a patch-and-rescan detour. The Deploy -> Build edge is a rollback: it
-# exists, but it is priced high because pulling a released build back is the
-# most expensive recovery available.
 
-REMEDIATE = 'Remediate'
-NODES = STAGES + [REMEDIATE]
+ENVIRONMENTS = ['Dev', 'Staging', 'Prod']
+N_ENV = len(ENVIRONMENTS)
+ENV_IDX = {name: i for i, name in enumerate(ENVIRONMENTS)}
 
-START_NODE = 'Commit'
-GOAL_NODE = 'Monitor'
+REMEDIATION_STAGES = ['Scan', 'Train', 'Validate']
 
-BASE_EDGES = [
-    ('Commit', 'Build', 1.0),
-    ('Build', 'Scan', 1.0),
-    ('Scan', 'Train', 1.0),        # fast path
-    ('Scan', REMEDIATE, 1.5),      # patch-and-rescan detour
-    (REMEDIATE, 'Train', 1.0),
-    ('Train', 'Validate', 1.0),
-    ('Validate', 'Deploy', 1.0),
-    ('Deploy', 'Monitor', 1.0),
-    ('Deploy', 'Build', 3.0),      # rollback, deliberately expensive
-]
 
-# Edge cost = base engineering cost + RISK_SCALE * P(hotspot at destination).
+def node_name(stage, env):
+    return '{}|{}'.format(stage, env)
+
+
+def remediate_name(stage, env):
+    return 'Remediate|{}|{}'.format(stage, env)
+
+
+CORE_NODES = [node_name(s, e) for e in ENVIRONMENTS for s in STAGES]
+REMEDIATE_NODES = [remediate_name(s, e) for e in ENVIRONMENTS for s in REMEDIATION_STAGES]
+NODES = CORE_NODES + REMEDIATE_NODES
+
+# node -> (stage_idx, env_idx). Remediate nodes map to the cell they detour
+# from, since that is the (stage, env) their risk/heuristic should use.
+NODE_TO_CELL = {}
+for e in ENVIRONMENTS:
+    for s in STAGES:
+        NODE_TO_CELL[node_name(s, e)] = (STAGE_IDX[s], ENV_IDX[e])
+for e in ENVIRONMENTS:
+    for s in REMEDIATION_STAGES:
+        NODE_TO_CELL[remediate_name(s, e)] = (STAGE_IDX[s], ENV_IDX[e])
+
+START_NODE = node_name('Commit', 'Dev')
+GOAL_NODE = node_name('Monitor', 'Prod')
+
+# Direction-based engineering costs. Ordering matches the design spec:
+# advance is cheapest, remediate-out is equally cheap (you already paid to
+# get in), promote costs more than either, remediate-in costs a bit more
+# than promote (you are pausing forward progress), rollback is expensive,
+# demote is the worst (undoing a promotion).
+ADVANCE_COST = 1.0
+REMEDIATE_OUT_COST = 1.0
+PROMOTE_COST = 2.0
+REMEDIATE_IN_COST = 1.5
+ROLLBACK_COST = 3.0
+DEMOTE_COST = 4.0
+
+MIN_EDGE_COST = min(
+    ADVANCE_COST, REMEDIATE_OUT_COST, PROMOTE_COST, REMEDIATE_IN_COST,
+    ROLLBACK_COST, DEMOTE_COST,
+)
+
+
+def _build_base_edges():
+    edges = []
+    for e in ENVIRONMENTS:
+        for s in STAGES:
+            u = node_name(s, e)
+            si, ei = STAGE_IDX[s], ENV_IDX[e]
+            if si + 1 < N_STAGES:
+                edges.append((u, node_name(STAGES[si + 1], e), ADVANCE_COST))
+            if si - 1 >= 0:
+                edges.append((u, node_name(STAGES[si - 1], e), ROLLBACK_COST))
+            if ei + 1 < N_ENV:
+                edges.append((u, node_name(s, ENVIRONMENTS[ei + 1]), PROMOTE_COST))
+            if ei - 1 >= 0:
+                edges.append((u, node_name(s, ENVIRONMENTS[ei - 1]), DEMOTE_COST))
+            if s in REMEDIATION_STAGES:
+                r = remediate_name(s, e)
+                edges.append((u, r, REMEDIATE_IN_COST))
+                edges.append((r, u, REMEDIATE_OUT_COST))
+    return edges
+
+
+BASE_EDGES = _build_base_edges()
+
 RISK_SCALE = 6.0
-
-# Risk is looked up from the map at a fixed posture row, which acts as the
-# planning-time context. Index 2 is the 'Moderate' bin.
-POSTURE_CONTEXT = 2
-
-# Flat penalty for the Remediate branch node, which has no stage of its own
-# and therefore no row in the risk map.
 REMEDIATE_PENALTY = 0.5
 
-# --------------------------------------------------------------------------
-# Layout used when publishing the plan as a nav_msgs/Path for RViz
-# --------------------------------------------------------------------------
-#
-# Stages sit on a straight line at the planning-context row so the path draws
-# left to right across the risk map. Remediate is offset below the line so the
-# detour is visually distinct from the fast path.
 
-NODE_LAYOUT = {name: (float(i), float(POSTURE_CONTEXT)) for i, name in enumerate(STAGES)}
-NODE_LAYOUT[REMEDIATE] = (float(STAGE_IDX['Scan']) + 0.5, float(POSTURE_CONTEXT) - 1.5)
+def heuristic(a, b):
+    """Admissible Manhattan-distance estimate between any two grid nodes.
+
+    Uses each node's (stage, env) cell plus one mandatory hop for a
+    Remediate node (it must climb back out before any further progress).
+    Not claimed to be consistent (direction costs are asymmetric), only
+    admissible, which is what D* Lite's correctness actually needs.
+    """
+    (sa, ea), (sb, eb) = NODE_TO_CELL[a], NODE_TO_CELL[b]
+    dist = abs(sa - sb) + abs(ea - eb)
+    if a in REMEDIATE_NODES:
+        dist += 1
+    if b in REMEDIATE_NODES:
+        dist += 1
+    return dist * MIN_EDGE_COST
+
+
+# Layout for RViz / notebook plotting: x = stage index, y = env index.
+# Remediate cells sit half a row below their origin cell.
+NODE_LAYOUT = {}
+for e in ENVIRONMENTS:
+    for s in STAGES:
+        NODE_LAYOUT[node_name(s, e)] = (float(STAGE_IDX[s]), float(ENV_IDX[e]))
+for e in ENVIRONMENTS:
+    for s in REMEDIATION_STAGES:
+        NODE_LAYOUT[remediate_name(s, e)] = (float(STAGE_IDX[s]), float(ENV_IDX[e]) - 0.5)
 
 # Frame all published geometry lives in. Nothing here needs a real TF tree;
 # a single static transform in the launch file is enough for RViz.
