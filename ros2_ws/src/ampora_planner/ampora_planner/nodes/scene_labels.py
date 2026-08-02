@@ -121,11 +121,16 @@ class SceneLabelsNode(Node):
             markers.markers.append(
                 self._text(ID_ENVIRONMENT + j, name, -1.30, j, scale=0.24))
 
-        # Every Remediate cell, drawn where the path can detour to it.
+        # Every Remediate cell, drawn where the path can detour to it. Text is
+        # deliberately just "Remediate", not the full node name: at this grid's
+        # 1-unit cell spacing, the full "Remediate|Stage|Env" string (~19
+        # chars) renders wider than the gap between adjacent Remediate columns
+        # and overlaps its neighbours. Position already conveys stage/env, so
+        # the short label is both correct and legible.
         for i, r in enumerate(REMEDIATE_NODES):
             rx, ry = NODE_LAYOUT[r]
             markers.markers.append(
-                self._text(ID_REMEDIATE + i, r, rx, ry - 0.25, scale=0.20, colour=AMBER))
+                self._text(ID_REMEDIATE + i, 'Remediate', rx, ry - 0.25, scale=0.14, colour=AMBER))
 
         markers.markers.append(self._text(
             ID_TITLE,
