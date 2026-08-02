@@ -1,7 +1,7 @@
 header:
   stamp:
-    sec: 1785577578
-    nanosec: 548490953
+    sec: 1785641376
+    nanosec: 372613335
   frame_id: map
 info:
   map_load_time:
@@ -26,7 +26,7 @@ data:
 - 50
 - 50
 - 50
-- 0
+- 2
 - 0
 - 14
 - 35
@@ -40,6 +40,6 @@ data:
 - 50
 - 50
 - 50
-- 58
-- 3
+- 62
+- 4
 ---
