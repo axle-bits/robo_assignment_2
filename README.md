@@ -102,25 +102,22 @@ sitting just below `Scan`, `Train` and `Validate` — 3 per environment tier,
 - **Columns** are pipeline stages, **rows** are environment tiers
   (`Prod`/`Staging`/`Dev`). Both are labelled by the `scene_labels` node.
 - **Red line** is the current plan: the cheapest route from `Commit|Dev` to
-  `Monitor|Prod` that D\* Lite has found. In a captured run it promoted from
-  `Dev` to `Staging` right after `Commit`, held in `Staging` through the rest
-  of the pipeline, and promoted once more to `Prod` at `Monitor`. When a CVE
-  raises the cost of an edge that lies on the current route, the plan can dip
+  `Monitor|Prod` that D\* Lite has found. `vuln_event_publisher` fires the CVE
+  on `Scan -> Train` in **all three** environment tiers at once, modelling a
+  vulnerability in a shared dependency — spiking one lane only is trivially
+  bypassed by promoting to another tier first and crossing the un-spiked copy
+  of the same edge there, so all three lanes are spiked together. When that
+  lands on an edge the current route actually needs, the plan genuinely dips
   down into one of the nine amber `Remediate` cells and back up — a
   patch-and-rescan detour that is cheaper than pushing a known-vulnerable
-  build forward. `vuln_event_publisher` fires the CVE on `Scan -> Train` in
-  **all three** environment tiers at once, modelling a vulnerability in a
-  shared dependency. That matters: spiking one lane only is trivially bypassed
-  by promoting to another tier first and crossing the un-spiked copy of the
-  same edge there, so a single-lane CVE leaves the route unchanged and the
-  demo shows nothing. With all three lanes spiked there is no cheap way
-  around and the plan genuinely detours through a `Remediate` cell. The run
-  captured in `evidence/` predates that change and shows the single-lane
-  behaviour: the CVE fired only on `Scan|Dev -> Train|Dev`, an edge the route
-  was no longer using (it had already promoted to `Staging`), so the route
-  itself did not change; only 2 of 30 vertices needed re-expansion to confirm
-  that (see "Results from a real run" below). The line is a route through the
-  workflow graph, not a physical trajectory.
+  build forward. The captured run confirms this directly:
+  `evidence/summary.txt` shows repeated `[vuln_event]` replans routing
+  through `Remediate|Scan|Dev` and `Remediate|Scan|Staging` as the CVE lands
+  on whichever lane the route is currently using, and
+  `evidence/rviz_screenshot.png` (captured live on the BITS Virtual Cloud
+  Labs VDI — see `evidence/bits_vdi_session.png` for the lab-session record)
+  shows one such moment: `route=via-Remediate|cost=23.94`. The line is a
+  route through the workflow graph, not a physical trajectory.
 - **Green sphere** is the true cell, **translucent blue halo** is the
   estimated cell. When they coincide the filter is locked on, and an amber
   line joins them when they are not. Deliberately spheres rather than arrows:
@@ -213,8 +210,13 @@ ros2 run ampora_planner vuln_event_publisher
 ```
 
 Writes the node and topic graph, sample messages from every topic, a live
-replan trace and a summary into `evidence/`. Works headless. For the two
-screenshots the report needs, run `rqt_graph` and the RViz launch interactively.
+replan trace and a summary into `evidence/`. Works headless. The two
+screenshots the report needs (`evidence/rqt_graph.png`,
+`evidence/rviz_screenshot.png`) are captured interactively — run `rqt_graph`
+and the RViz launch and screenshot both. The evidence currently checked in
+was captured live on the BITS Virtual Cloud Labs VDI
+(`evidence/bits_vdi_session.png`, `evidence/bits_vdi_desktop.png` are the
+lab-session record).
 
 ## Tests
 
@@ -235,24 +237,33 @@ never exceeds the true shortest cost between any two of the 30 nodes.
 
 ## Results from a real run
 
-From `evidence/summary.txt` (a live ROS2 Jazzy run, 30-node stage x
-environment graph):
+From `evidence/summary.txt` (captured live on the BITS Virtual Cloud Labs
+VDI, ROS2 Jazzy, 30-node stage x environment graph, post multi-lane-CVE fix):
 
 | Trigger | Vertices re-expanded |
 |---|---|
 | Initial plan from scratch | 30 of 30 |
-| CVE raises `Scan\|Dev -> Train\|Dev` | 2 of 30 |
-| CVE cleared | 2 of 30 |
+| Shared CVE raises `Scan -> Train` in all 3 environments | 0, then 7, then 3 of 30 (one re-expansion per environment lane's override landing) |
+| CVE cleared | 3, then 4, then 2 of 30 |
 
-A single edge cost change re-expands 2 of 30 vertices instead of all 30. This
-is the locality property that motivates an incremental planner, and it is the
+`vuln_event_publisher` publishes the CVE as three near-simultaneous messages,
+one per environment lane (modelling one shared-dependency vulnerability
+affecting Dev, Staging and Prod alike), so each event shows up as three
+consecutive replans in the log rather than one. None of them re-expands
+anywhere near all 30 vertices — the largest single re-expansion in this
+raise/clear cycle touched 7. The route captured mid-event
+(`evidence/summary.txt`, the `Scan|Staging -> Remediate|Scan|Staging ->
+Train|Staging` line) shows the plan genuinely dip into `Remediate`, cost
+rising from 22.6 to 24.6; clearing the override brings it back down. This is
+the locality property that motivates an incremental planner, and it is the
 same property the FAR Planner paper studied in Part A exploits at a much
 larger scale.
 
-Localization error over a run starts at 7 cells, falls to 0 within about eight
-ticks, and then spikes back to 6 cells several times before settling again.
-That shape is worth reading carefully, because the two grid axes are not
-observed the same way.
+Localization error over this run starts at 7 cells, falls to 0 within nine
+ticks, and then spikes back to 6 cells on two further occasions (each time a
+promotion resets the stage estimate) before settling again. That shape is
+worth reading carefully, because the two grid axes are not observed the same
+way.
 
 The **environment tier** estimate is genuinely data driven. The scanner's
 expected reading is a function of the tier alone (`CELL_TO_ZSTAR` in
@@ -266,9 +277,12 @@ ever tells the filter which column it is in. The stage marginal is driven
 entirely by the motion model prior, which is forward biased and treats
 `Monitor` as a self-absorbing end state, so probability mass drains into
 `Monitor` and stays there. The captured run makes this unmistakable — the
-MAP stage estimate is `Monitor` on *every* tick of the run, from the very
-first scan to the last. Only the tier estimate ever moves. This is a
-structural observability limit of the sensor model, not a tuning problem.
+MAP stage estimate is `Monitor` on 42 of the run's 43 ticks; the one
+exception is the very first tick, still on the uniform prior before any
+update has happened, which resolves to `Commit` on a tie-break. From the
+first real update onward it never leaves `Monitor`. Only the tier estimate
+ever moves. This is a structural observability limit of the sensor model,
+not a tuning problem.
 
 So the error trace is really a picture of the *ground truth* moving against a
 pinned stage estimate. The long stretches at 0 error are ticks where the
